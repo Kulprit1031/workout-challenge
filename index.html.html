@@ -1,0 +1,2725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="30-Day Fit" />
+  <meta name="application-name" content="30-Day Fit" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>30-Day Multi-Program Workout &amp; Challenge Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      touch-action: manipulation;
+    }
+    .safe-top {
+      padding-top: env(safe-area-inset-top);
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    /* Prevent iOS Safari auto-zoom when focusing inputs on mobile */
+    @media (max-width: 640px) {
+      input[type="text"],
+      input[type="number"],
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 safe-top">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
+          30
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">30-Day Workout &amp; Challenge</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block truncate">Multi-Program Points Tracker · Streak Multipliers · Brother Challenge</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-share-checkin" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+          </svg>
+          <span class="hidden sm:inline">Share Check-In</span>
+        </button>
+
+        <button id="btn-open-challenge" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 transition">
+          <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172" />
+          </svg>
+          <span>Challenge</span>
+          <span id="header-challenge-pill" class="px-1.5 py-0.5 rounded-md bg-white/80 text-[10px] font-bold text-amber-900">0 pts</span>
+        </button>
+
+        <button id="btn-open-history" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="hidden sm:inline">History</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-5 pb-24 sm:pb-8 space-y-4">
+
+    <!-- Top Dashboard Row: Progress + Rest & Hold Timer -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Progress Overview Card -->
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">30-Day Progress</p>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="stat-completed" class="text-3xl font-extrabold text-slate-900">0</span>
+              <span class="text-sm font-semibold text-slate-400">/ 30 days</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+            <div class="text-right">
+              <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Points</p>
+              <p id="stat-points" class="text-lg font-extrabold text-amber-600">0 <span class="text-xs font-bold text-amber-500">1.0x</span></p>
+            </div>
+            <div class="w-px h-8 bg-slate-200"></div>
+            <div class="text-right">
+              <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Streak</p>
+              <p id="stat-streak" class="text-lg font-bold text-slate-900">0 days</p>
+            </div>
+            <div class="w-px h-8 bg-slate-200"></div>
+            <div class="text-right">
+              <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Rides</p>
+              <p id="stat-rides" class="text-lg font-bold text-sky-600">0</p>
+            </div>
+            <div class="w-px h-8 bg-slate-200"></div>
+            <div class="text-right">
+              <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Runs</p>
+              <p id="stat-runs" class="text-lg font-bold text-orange-600">0 <span class="text-xs font-semibold text-slate-400">(0.0 mi)</span></p>
+            </div>
+            <div class="w-px h-8 bg-slate-200"></div>
+            <div class="text-right">
+              <p class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Est. Burn</p>
+              <p id="stat-calories" class="text-lg font-bold text-indigo-600">—</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-600 via-violet-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span id="stat-pct" class="font-semibold text-slate-700">0% complete</span>
+            <span id="stat-next-up" class="font-medium text-indigo-600">Next up: Day 1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rest & Hold Timer Card -->
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Rest &amp; Hold Timer</span>
+          <div class="flex items-center gap-1">
+            <button type="button" data-timer-preset="30" class="timer-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">30s</button>
+            <button type="button" data-timer-preset="45" class="timer-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">45s</button>
+            <button type="button" data-timer-preset="60" class="timer-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">60s</button>
+            <button type="button" data-timer-preset="90" class="timer-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">90s</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div id="timer-display" class="text-3xl font-extrabold tabular-nums tracking-tight text-slate-900">01:00</div>
+          <div class="flex items-center gap-2">
+            <button id="btn-timer-toggle" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+              Start
+            </button>
+            <button id="btn-timer-reset" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Training Track Picker Bar -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 px-5 py-3.5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 shrink-0">Training Track</span>
+        <div id="program-picker-pills" class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-program-id="hybrid" class="program-pill-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-sm">Hybrid 30-Day</button>
+          <button type="button" data-program-id="bodyweight" class="program-pill-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">Bodyweight Only</button>
+          <button type="button" data-program-id="lifting" class="program-pill-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">Classic Lifting</button>
+          <button type="button" data-program-id="free" class="program-pill-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">Free Exercise</button>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-500 shrink-0">
+        <span class="font-semibold text-amber-700">Scoring:</span> +50 base (+30 yoga) · +10/ex or +1/min cardio (cap +60) · Streak <span class="font-semibold text-slate-700">1.0x → 2.0x</span>
+      </p>
+    </section>
+
+    <!-- Collapsible 30-Day Calendar (Collapsed by Default) -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+        <button id="btn-toggle-calendar" type="button" class="flex items-center gap-2 text-left group">
+          <svg id="calendar-chevron" class="w-4 h-4 text-slate-400 group-hover:text-slate-700 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-700">30-Day Schedule</span>
+          <span id="calendar-summary-badge" class="text-xs font-medium text-slate-500">(Viewing Day 1 · Click to expand)</span>
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btn-quick-prev-day" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 transition">← Prev</button>
+          <button id="btn-quick-next-day" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 transition">Next →</button>
+        </div>
+      </div>
+
+      <div id="calendar-panel" class="hidden border-t border-slate-100 p-4 sm:p-5">
+        <div id="calendar-container" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- Active Day Detail Panel -->
+    <section id="detail-panel" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <!-- Rendered dynamically via JS -->
+    </section>
+
+    <!-- Collapsible Optional Profile & Calorie Estimator -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <button id="btn-toggle-profile" type="button" class="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 transition">
+        <div class="flex items-center gap-2.5">
+          <svg id="profile-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Optional Calorie Estimator Profile</span>
+          <span id="profile-status-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Not set</span>
+        </div>
+        <span class="text-xs text-slate-400 hidden sm:inline">Uses MET formulas for strength, yoga, cycling &amp; running</span>
+      </button>
+
+      <div id="profile-panel" class="hidden border-t border-slate-100 p-5 bg-slate-50/40">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
+          <div>
+            <label for="profile-weight" class="block text-xs font-semibold text-slate-600 mb-1">Weight</label>
+            <div class="flex gap-1.5">
+              <input id="profile-weight" type="number" min="50" max="600" placeholder="e.g. 175" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+              <select id="profile-unit" class="px-2.5 py-2 text-xs font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                <option value="lbs">lbs</option>
+                <option value="kg">kg</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="profile-age" class="block text-xs font-semibold text-slate-600 mb-1">Age (Optional)</label>
+            <input id="profile-age" type="number" min="13" max="110" placeholder="e.g. 34" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label for="profile-gender" class="block text-xs font-semibold text-slate-600 mb-1">Gender (Optional)</label>
+            <select id="profile-gender" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+              <option value="unspecified">Prefer not to say</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+
+          <div class="flex items-end">
+            <button id="btn-save-profile" type="button" class="w-full px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+              Save Profile
+            </button>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-3">Saved locally in your browser only. Calorie numbers are general MET-based estimates.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- History & Export Modal -->
+  <div id="history-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Workout History &amp; Export</h3>
+          <p class="text-xs text-slate-500">Review completed workouts, copy a text log, or download CSV</p>
+        </div>
+        <button id="btn-close-history" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="history-list" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-copy-summary" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+            Copy Summary
+          </button>
+          <button id="btn-download-csv" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+            Download CSV
+          </button>
+        </div>
+        <button id="btn-reset-all" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+          Reset All Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Brother Challenge Board Modal -->
+  <div id="challenge-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Brother Challenge Board</h3>
+            <p class="text-xs text-slate-500">Compete by Total Points across any workout style · Sync codes &amp; check-in</p>
+          </div>
+        </div>
+        <button id="btn-close-challenge" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Leader Status Banner -->
+        <div id="challenge-banner" class="rounded-xl border px-4 py-2.5 text-xs font-bold bg-slate-50 border-slate-200 text-slate-700"></div>
+
+        <!-- Side-by-Side Scoreboard -->
+        <div id="challenge-scoreboard" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+        <!-- My Name + Copy Actions -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+          <div class="flex flex-wrap items-end gap-2.5">
+            <div class="flex-1 min-w-[150px]">
+              <label for="challenge-my-name" class="block text-xs font-semibold text-slate-600 mb-1">Your Display Name</label>
+              <input id="challenge-my-name" type="text" maxlength="20" placeholder="e.g. Alex" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+            </div>
+            <button id="btn-copy-wordle-modal" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+              Copy Daily Check-In
+            </button>
+            <button id="btn-copy-sync-code" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+              Copy Sync Code
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">Text your Daily Check-In to your brother—it includes your Wordle-style grid, score, streak multiplier, and sync code.</p>
+        </div>
+
+        <!-- Paste Brother's Sync Code -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="challenge-paste-input" class="text-xs font-bold text-slate-700">Paste Brother's Check-In Message or Sync Code</label>
+            <button id="btn-clear-rival" type="button" class="hidden text-xs font-semibold text-rose-600 hover:underline">Clear Rival</button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <textarea id="challenge-paste-input" rows="2" placeholder="Paste the full text message or CH30-... code here" class="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"></textarea>
+            <button id="btn-import-sync" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition shrink-0">
+              Sync Brother
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar (Native App Feel) -->
+  <nav aria-label="Mobile quick actions" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 safe-bottom shadow-[0_-4px_16px_rgba(15,23,42,0.05)]">
+    <div class="grid grid-cols-4 h-16 px-2">
+      <button id="mob-btn-prev" type="button" class="flex flex-col items-center justify-center gap-0.5 text-slate-600 disabled:opacity-35 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+        <span class="text-[10px] font-bold">Prev Day</span>
+      </button>
+
+      <button id="mob-btn-timer" type="button" class="flex flex-col items-center justify-center gap-0.5 text-indigo-600 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span id="mob-timer-label" class="text-[10px] font-bold tabular-nums">Timer</span>
+      </button>
+
+      <button id="mob-btn-share" type="button" class="flex flex-col items-center justify-center gap-0.5 text-emerald-700 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+        </svg>
+        <span class="text-[10px] font-bold">Check-In</span>
+      </button>
+
+      <button id="mob-btn-next" type="button" class="flex flex-col items-center justify-center gap-0.5 text-slate-600 disabled:opacity-35 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+        </svg>
+        <span class="text-[10px] font-bold">Next Day</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTS, PROGRAMS & EXERCISE LIBRARY
+      // =========================================================================
+      const STORAGE_KEY = 'workout_tracker_30d_v4';
+      const WEIGHT_PILLS = ['BW', '5', '10', '15', '20', '25', '30'];
+      const RIDE_DURATION_PRESETS = [15, 20, 25, 30, 45];
+      const RUN_DISTANCE_PRESETS = [1.5, 2, 2.5, 3, 3.5, 4, 5];
+
+      const PROGRAMS = {
+        hybrid: {
+          id: 'hybrid',
+          name: 'Hybrid 30-Day',
+          shortName: 'Hybrid',
+          desc: 'Dumbbells (up to 30 lbs), Bodyweight, Yoga, Cycling & 10K Ramp-Up',
+        },
+        bodyweight: {
+          id: 'bodyweight',
+          name: 'Bodyweight Only',
+          shortName: 'Bodyweight',
+          desc: 'Zero-equipment calisthenics, core conditioning & yoga recovery',
+        },
+        lifting: {
+          id: 'lifting',
+          name: 'Classic Lifting',
+          shortName: 'Classic Lifting',
+          desc: '4-day Upper / Lower strength split with core & mobility recovery',
+        },
+        free: {
+          id: 'free',
+          name: 'Free Exercise',
+          shortName: 'Free Exercise',
+          desc: 'Train your own way — log any custom strength, cardio, or sports each day',
+        },
+      };
+
+      const WEEK_FOCUS = {
+        1: {
+          title: 'Week 1: Learn the Groove',
+          desc: 'Perform 3 sets with clean form (leave 3–4 reps in reserve). Start with a 20m Zone 2 ride and easy 1.5–2.0 mi runs.',
+          color: 'bg-indigo-50/70 border-indigo-200/80 text-indigo-900',
+        },
+        2: {
+          title: 'Week 2: Build Volume',
+          desc: 'Keep weights steady and add +2 reps per set (or +10s planks). Bump Tuesday ride to 25m and Saturday run to 2.5–3.0 mi.',
+          color: 'bg-violet-50/70 border-violet-200/80 text-violet-900',
+        },
+        3: {
+          title: 'Week 3: Increase Load & Stamina',
+          desc: 'Step up dumbbell weight (up to 30 lbs) or add a 4th set. Ride 25–30m steady/tempo and push Saturday long run to 3.5 mi.',
+          color: 'bg-sky-50/70 border-sky-200/80 text-sky-900',
+        },
+        4: {
+          title: 'Week 4: Tempo & 10K Base Peak',
+          desc: 'Use a 3-second lowering tempo on squats, push-ups, and deadlifts. Complete a 30m ride and a relaxed 4.0–4.5 mi long run.',
+          color: 'bg-emerald-50/70 border-emerald-200/80 text-emerald-900',
+        },
+      };
+
+      const SESSIONS = {
+        'Full Body A': {
+          type: 'Full Body A',
+          shortLabel: 'Full Body A',
+          badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200/70',
+          dotClass: 'bg-indigo-500',
+          isYoga: false,
+          defaultDuration: 30,
+          met: 5.0,
+          subtitle: 'Warm up 5 min with arm circles, bodyweight squats & hip hinges',
+          exercises: [
+            {
+              id: 'goblet_squat',
+              name: 'Goblet Squat',
+              target: '3–4 sets × 10–15 reps',
+              restSec: 60,
+              defaultWeight: '25',
+              cue: 'Hold one dumbbell vertically against your chest; sit hips back until thighs are parallel.',
+            },
+            {
+              id: 'push_up',
+              name: 'Bodyweight Push-Up',
+              target: '3–4 sets × 8–15 reps',
+              restSec: 60,
+              defaultWeight: 'BW',
+              cue: 'Brace core into a straight line; elbows angled ~45° back. Elevate hands to scale if needed.',
+            },
+            {
+              id: 'bent_over_row',
+              name: 'Bent-Over Dumbbell Row',
+              target: '3–4 sets × 10–12 reps',
+              restSec: 60,
+              defaultWeight: '20',
+              cue: 'Hinge at the hips with a flat back; pull dumbbells toward lower ribs and squeeze shoulder blades.',
+            },
+          ],
+        },
+        'Full Body B': {
+          type: 'Full Body B',
+          shortLabel: 'Full Body B',
+          badgeClass: 'bg-violet-50 text-violet-700 border-violet-200/70',
+          dotClass: 'bg-violet-500',
+          isYoga: false,
+          defaultDuration: 30,
+          met: 5.0,
+          subtitle: 'Posterior chain, overhead pressing & single-leg stability',
+          exercises: [
+            {
+              id: 'db_rdl',
+              name: 'Dumbbell Romanian Deadlift',
+              target: '3–4 sets × 10–12 reps',
+              restSec: 60,
+              defaultWeight: '25',
+              cue: 'Soft knees, push hips straight back keeping weights close to thighs until hamstrings stretch.',
+            },
+            {
+              id: 'ohp',
+              name: 'Standing Overhead Press',
+              target: '3–4 sets × 8–12 reps',
+              restSec: 60,
+              defaultWeight: '15',
+              cue: 'Brace glutes and ribs; press weights straight overhead without arching your lower back.',
+            },
+            {
+              id: 'reverse_lunge',
+              name: 'Reverse Lunge',
+              target: '3 sets × 10 / leg',
+              restSec: 60,
+              defaultWeight: '15',
+              cue: 'Step straight back, lower back knee softly, drive up through front heel.',
+            },
+          ],
+        },
+        'Core & Conditioning': {
+          type: 'Core & Conditioning',
+          shortLabel: 'Core',
+          badgeClass: 'bg-amber-50 text-amber-700 border-amber-200/70',
+          dotClass: 'bg-amber-500',
+          isYoga: false,
+          defaultDuration: 15,
+          met: 4.5,
+          subtitle: 'Trunk stability & glute activation paired with cardio conditioning',
+          exercises: [
+            {
+              id: 'forearm_plank',
+              name: 'Forearm Plank',
+              target: '3 sets × 30–60 sec',
+              restSec: 45,
+              defaultWeight: 'BW',
+              cue: 'Elbows under shoulders, squeeze glutes, breathe steadily while keeping hips level.',
+            },
+            {
+              id: 'glute_bridge',
+              name: 'Glute Bridge',
+              target: '3 sets × 15–20 reps',
+              restSec: 45,
+              defaultWeight: '20',
+              cue: 'Drive through heels, pause 1 sec at the top. Add a dumbbell across hips or go single-leg.',
+            },
+            {
+              id: 'dead_bug',
+              name: 'Dead Bug',
+              target: '3 sets × 8–10 / side',
+              restSec: 45,
+              defaultWeight: 'BW',
+              cue: 'Press lower back firmly into the floor as you slowly extend opposite arm and leg.',
+            },
+          ],
+        },
+        'Stretching & Yoga': {
+          type: 'Stretching & Yoga Flow',
+          shortLabel: 'Yoga',
+          badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
+          dotClass: 'bg-emerald-500',
+          isYoga: true,
+          defaultDuration: 15,
+          met: 2.5,
+          subtitle: 'Active recovery mobility flow — breathe deeply through your nose and keep the daily streak alive',
+          exercises: [
+            {
+              id: 'cat_cow',
+              name: 'Cat-Cow Spine Flow',
+              target: '60 sec (slow breaths)',
+              restSec: 60,
+              defaultWeight: 'BW',
+              cue: 'Inhale to drop belly and lift chest; exhale to round spine gently toward ceiling.',
+            },
+            {
+              id: 'worlds_greatest',
+              name: "World's Greatest Stretch",
+              target: '45 sec / side',
+              restSec: 45,
+              defaultWeight: 'BW',
+              cue: 'Deep runner lunge, drop inside elbow toward ankle, then rotate arm open to the sky.',
+            },
+            {
+              id: 'reclined_fig4',
+              name: 'Reclined Figure-4 / Pigeon',
+              target: '60 sec / side',
+              restSec: 60,
+              defaultWeight: 'BW',
+              cue: 'Cross ankle over opposite knee and draw thigh gently toward chest to open glutes and hips.',
+            },
+            {
+              id: 'childs_pose',
+              name: "Child's Pose with Side Reach",
+              target: '45 sec / side',
+              restSec: 45,
+              defaultWeight: 'BW',
+              cue: 'Sink hips toward heels, walk hands slightly left then right to open lats and lower back.',
+            },
+          ],
+        },
+        // Bodyweight Only Sessions
+        'BW Upper & Push': {
+          type: 'BW Upper & Push',
+          shortLabel: 'BW Upper',
+          badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200/70',
+          dotClass: 'bg-indigo-500',
+          isYoga: false,
+          defaultDuration: 25,
+          met: 5.0,
+          subtitle: 'Upper-body calisthenics focusing on pushing strength and shoulder stability',
+          exercises: [
+            { id: 'bw_pushup', name: 'Push-Ups (Standard or Incline)', target: '4 sets × 8–15 reps', restSec: 60, defaultWeight: 'BW', cue: 'Brace core in a straight line and lower chest under control.' },
+            { id: 'bw_pike_pushup', name: 'Pike Push-Ups', target: '3 sets × 8–12 reps', restSec: 60, defaultWeight: 'BW', cue: 'Hips high in an inverted V, lower head gently toward floor between hands.' },
+            { id: 'bw_chair_dip', name: 'Chair / Bench Tricep Dips', target: '3 sets × 10–15 reps', restSec: 60, defaultWeight: 'BW', cue: 'Keep hips close to the edge and lower until elbows reach ~90 degrees.' },
+            { id: 'bw_prone_ywt', name: 'Prone Y-W-T Back Raises', target: '3 sets × 10 reps', restSec: 45, defaultWeight: 'BW', cue: 'Lie face down and squeeze shoulder blades together to train upper back.' },
+          ],
+        },
+        'BW Lower & Glutes': {
+          type: 'BW Lower & Glutes',
+          shortLabel: 'BW Lower',
+          badgeClass: 'bg-violet-50 text-violet-700 border-violet-200/70',
+          dotClass: 'bg-violet-500',
+          isYoga: false,
+          defaultDuration: 25,
+          met: 5.0,
+          subtitle: 'Single-leg and tempo bodyweight leg work to build lower-body strength',
+          exercises: [
+            { id: 'bw_tempo_squat', name: 'Tempo Bodyweight Squat', target: '4 sets × 15–20 reps', restSec: 60, defaultWeight: 'BW', cue: 'Lower for a slow 3-second count, pause 1 second at the bottom, drive up.' },
+            { id: 'bw_split_squat', name: 'Bulgarian / Split Squat', target: '3 sets × 10–12 / leg', restSec: 60, defaultWeight: 'BW', cue: 'Keep front shin steady and drop back knee straight down.' },
+            { id: 'bw_sl_bridge', name: 'Single-Leg Glute Bridge', target: '3 sets × 12 / leg', restSec: 45, defaultWeight: 'BW', cue: 'Drive through planted heel and keep hips level at the top.' },
+            { id: 'bw_calf_raise', name: 'Single-Leg Calf Raise', target: '3 sets × 15 / leg', restSec: 45, defaultWeight: 'BW', cue: 'Full stretch at the bottom and 1-second squeeze at the top.' },
+          ],
+        },
+        'BW Full Conditioning': {
+          type: 'BW Full Conditioning',
+          shortLabel: 'BW Circuit',
+          badgeClass: 'bg-amber-50 text-amber-700 border-amber-200/70',
+          dotClass: 'bg-amber-500',
+          isYoga: false,
+          defaultDuration: 20,
+          met: 6.0,
+          subtitle: 'Athletic bodyweight circuit for heart rate, core, and stamina',
+          exercises: [
+            { id: 'bw_mtn_climber', name: 'Mountain Climbers', target: '3 sets × 40 sec', restSec: 45, defaultWeight: 'BW', cue: 'Hands stacked under shoulders, drive knees briskly while keeping hips low.' },
+            { id: 'bw_rev_lunge', name: 'Alternating Reverse Lunges', target: '3 sets × 16–20 reps', restSec: 45, defaultWeight: 'BW', cue: 'Smooth rhythm, tall chest, soft landing on back knee.' },
+            { id: 'bw_plank_tap', name: 'Plank Shoulder Taps', target: '3 sets × 16–20 taps', restSec: 45, defaultWeight: 'BW', cue: 'Feet wide for stability; resist rotating your hips as you tap.' },
+          ],
+        },
+        // Classic Lifting Sessions
+        'Upper Body A': {
+          type: 'Upper Body A (Push Focus)',
+          shortLabel: 'Upper A',
+          badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200/70',
+          dotClass: 'bg-indigo-500',
+          isYoga: false,
+          defaultDuration: 45,
+          met: 5.5,
+          subtitle: 'Classic compound upper-body strength — warm up with 2 light ramp-up sets',
+          exercises: [
+            { id: 'lift_bench', name: 'Barbell or DB Bench Press', target: '4 sets × 6–10 reps', restSec: 90, defaultWeight: '135', cue: 'Retract shoulder blades, control bar to mid-chest, drive feet into floor.' },
+            { id: 'lift_row', name: 'Barbell / Cable Row', target: '4 sets × 8–12 reps', restSec: 60, defaultWeight: '95', cue: 'Pull elbows back toward hips and pause briefly at peak contraction.' },
+            { id: 'lift_ohp', name: 'Overhead Press', target: '3 sets × 8–10 reps', restSec: 60, defaultWeight: '65', cue: 'Brace core and glutes, press straight overhead without leaning back.' },
+            { id: 'lift_lat_pulldown', name: 'Lat Pulldown or Pull-Ups', target: '3 sets × 8–12 reps', restSec: 60, defaultWeight: '100', cue: 'Drive elbows down toward your pockets while keeping chest tall.' },
+          ],
+        },
+        'Lower Body A': {
+          type: 'Lower Body A (Squat Focus)',
+          shortLabel: 'Lower A',
+          badgeClass: 'bg-violet-50 text-violet-700 border-violet-200/70',
+          dotClass: 'bg-violet-500',
+          isYoga: false,
+          defaultDuration: 45,
+          met: 5.8,
+          subtitle: 'Quad-dominant lower-body strength plus posterior chain accessories',
+          exercises: [
+            { id: 'lift_squat', name: 'Back Squat or Leg Press', target: '4 sets × 6–10 reps', restSec: 90, defaultWeight: '135', cue: 'Brace trunk, knees track over toes, hit full controlled depth.' },
+            { id: 'lift_rdl', name: 'Romanian Deadlift', target: '3 sets × 8–12 reps', restSec: 60, defaultWeight: '115', cue: 'Push hips back with a neutral spine until hamstrings load, then drive hips forward.' },
+            { id: 'lift_split_sq', name: 'Walking Lunges or Split Squat', target: '3 sets × 10 / leg', restSec: 60, defaultWeight: '30', cue: 'Controlled tempo through full range of motion.' },
+            { id: 'lift_calf', name: 'Standing / Seated Calf Raise', target: '3 sets × 12–15 reps', restSec: 45, defaultWeight: '90', cue: 'Pause at the bottom stretch and squeeze cleanly at the top.' },
+          ],
+        },
+        'Upper Body B': {
+          type: 'Upper Body B (Pull & Arms)',
+          shortLabel: 'Upper B',
+          badgeClass: 'bg-sky-50 text-sky-700 border-sky-200/70',
+          dotClass: 'bg-sky-500',
+          isYoga: false,
+          defaultDuration: 45,
+          met: 5.5,
+          subtitle: 'Hypertrophy upper session emphasizing back width, incline press, and arms',
+          exercises: [
+            { id: 'lift_inc_press', name: 'Incline Dumbbell Press', target: '4 sets × 8–12 reps', restSec: 60, defaultWeight: '50', cue: 'Set bench to 30 degrees; lower weights with elbows angled slightly inward.' },
+            { id: 'lift_chest_row', name: 'Chest-Supported / 1-Arm DB Row', target: '4 sets × 10–12 reps', restSec: 60, defaultWeight: '45', cue: 'Full stretch at the bottom, squeeze lats without twisting torso.' },
+            { id: 'lift_lat_raise', name: 'Dumbbell Lateral Raises', target: '3 sets × 12–15 reps', restSec: 45, defaultWeight: '15', cue: 'Raise arms slightly forward of your torso to shoulder height with soft elbows.' },
+            { id: 'lift_arms_ss', name: 'Bicep Curls + Tricep Pushdowns', target: '3 sets × 10–12 reps', restSec: 45, defaultWeight: '25', cue: 'Keep upper arms pinned to your sides and avoid swinging.' },
+          ],
+        },
+        'Lower Body B': {
+          type: 'Lower Body B (Hinge Focus)',
+          shortLabel: 'Lower B',
+          badgeClass: 'bg-amber-50 text-amber-700 border-amber-200/70',
+          dotClass: 'bg-amber-500',
+          isYoga: false,
+          defaultDuration: 45,
+          met: 5.8,
+          subtitle: 'Posterior-chain focus with deadlifts, hamstrings, and core stability',
+          exercises: [
+            { id: 'lift_deadlift', name: 'Deadlift (Trap Bar or Conventional)', target: '4 sets × 5–8 reps', restSec: 90, defaultWeight: '185', cue: 'Pull slack out of the bar, brace lats and core, push the floor away.' },
+            { id: 'lift_leg_press', name: 'Goblet / Hack Squat or Leg Press', target: '3 sets × 10–12 reps', restSec: 60, defaultWeight: '135', cue: 'Steady 2-second descent, full knee drive.' },
+            { id: 'lift_ham_curl', name: 'Hamstring Curl (Machine or Ball)', target: '3 sets × 12–15 reps', restSec: 45, defaultWeight: '70', cue: 'Keep hips pressed down and control the lowering phase.' },
+            { id: 'lift_core', name: 'Hanging Knee Raise or Cable Crunch', target: '3 sets × 12–15 reps', restSec: 45, defaultWeight: 'BW', cue: 'Curl ribs toward pelvis rather than swinging hips.' },
+          ],
+        },
+        // Free Exercise Open Session
+        'Free Exercise': {
+          type: 'Free Exercise Day',
+          shortLabel: 'Free Log',
+          badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
+          dotClass: 'bg-emerald-500',
+          isYoga: false,
+          isFree: true,
+          defaultDuration: 30,
+          met: 5.5,
+          subtitle: 'Log any custom strength lifts, sports, cardio, or recovery work below to earn points',
+          exercises: [],
+        },
+      };
+
+      const CYCLING_INTENSITIES = {
+        recovery: { label: 'Recovery Spin', met: 4.5, desc: 'Easy cadence, light resistance' },
+        zone2: { label: 'Zone 2 Endurance', met: 6.8, desc: 'Conversational aerobic pace' },
+        tempo: { label: 'Tempo / Intervals', met: 8.5, desc: 'Challenging surges with recovery' },
+      };
+
+      const RUN_INTENSITIES = {
+        runwalk: { label: 'Run / Walk', met: 6.5, desc: 'Easy jog intervals with walk breaks' },
+        easy: { label: 'Easy Conversational', met: 8.3, desc: 'Relaxed Zone 2 aerobic pace' },
+        steady: { label: 'Steady / Progression', met: 9.8, desc: 'Smooth pace, stronger finish' },
+      };
+
+      function buildHybridSchedule() {
+        const days = [];
+        for (let day = 1; day <= 30; day++) {
+          const week = day <= 7 ? 1 : day <= 14 ? 2 : day <= 21 ? 3 : 4;
+          const dow = ((day - 1) % 7) + 1; // 1=Mon..7=Sun
+          let sessionKey = 'Stretching & Yoga';
+          let badgeOverride = '';
+          let badgeClassOverride = '';
+          let hasScheduledRide = false;
+          let defaultRideDuration = 20;
+          let defaultRideIntensity = 'zone2';
+          let hasScheduledRun = false;
+          let defaultRunDistance = 2.0;
+          let defaultRunDuration = 22;
+          let defaultRunIntensity = 'easy';
+          let runTargetNote = '';
+
+          if (day === 30) {
+            sessionKey = 'Stretching & Yoga';
+          } else if (dow === 1) {
+            sessionKey = 'Full Body A';
+          } else if (dow === 2) {
+            sessionKey = 'Core & Conditioning';
+            badgeOverride = 'Core + Ride';
+            badgeClassOverride = 'bg-sky-50 text-sky-700 border-sky-200/70';
+            hasScheduledRide = true;
+            defaultRideDuration = week === 1 ? 20 : week === 2 ? 25 : week === 3 ? 25 : 30;
+            defaultRideIntensity = week >= 3 ? 'tempo' : 'zone2';
+          } else if (dow === 3) {
+            sessionKey = 'Full Body B';
+          } else if (dow === 4) {
+            sessionKey = 'Stretching & Yoga';
+            badgeOverride = 'Easy Run + Yoga';
+            badgeClassOverride = 'bg-orange-50 text-orange-700 border-orange-200/70';
+            hasScheduledRun = true;
+            defaultRunDistance = week === 1 ? 1.5 : week === 2 ? 2.0 : week === 3 ? 2.5 : 3.0;
+            defaultRunDuration = Math.round(defaultRunDistance * 11);
+            defaultRunIntensity = week === 1 ? 'runwalk' : 'easy';
+            runTargetNote = `Week ${week} Easy Base Run (${defaultRunDistance} mi) followed by post-run mobility.`;
+          } else if (dow === 5) {
+            sessionKey = week % 2 === 1 ? 'Full Body A' : 'Full Body B';
+          } else if (dow === 6) {
+            sessionKey = 'Core & Conditioning';
+            badgeOverride = 'Core + Long Run';
+            badgeClassOverride = 'bg-orange-50 text-orange-700 border-orange-200/70';
+            hasScheduledRun = true;
+            defaultRunDistance = week === 1 ? 2.0 : week === 2 ? 2.5 : week === 3 ? 3.5 : 4.0;
+            defaultRunDuration = Math.round(defaultRunDistance * 11);
+            defaultRunIntensity = week === 4 ? 'steady' : 'easy';
+            runTargetNote = `Week ${week} Progressive Long Run (${defaultRunDistance} mi) — keep effort conversational.`;
+          } else {
+            sessionKey = 'Stretching & Yoga';
+          }
+
+          days.push({
+            day,
+            week,
+            sessionKey,
+            badgeOverride,
+            badgeClassOverride,
+            hasScheduledRide,
+            defaultRideDuration,
+            defaultRideIntensity,
+            hasScheduledRun,
+            defaultRunDistance,
+            defaultRunDuration,
+            defaultRunIntensity,
+            runTargetNote,
+          });
+        }
+        return days;
+      }
+
+      function buildProgramSchedule(programId) {
+        if (programId === 'hybrid') return buildHybridSchedule();
+
+        const days = [];
+        for (let day = 1; day <= 30; day++) {
+          const week = day <= 7 ? 1 : day <= 14 ? 2 : day <= 21 ? 3 : 4;
+          const dow = ((day - 1) % 7) + 1;
+          let sessionKey = 'Stretching & Yoga';
+
+          if (programId === 'bodyweight') {
+            if (dow === 1 || dow === 5) sessionKey = 'BW Upper & Push';
+            else if (dow === 2 || dow === 6) sessionKey = 'BW Full Conditioning';
+            else if (dow === 3) sessionKey = 'BW Lower & Glutes';
+            else sessionKey = 'Stretching & Yoga';
+            if (day === 30) sessionKey = 'Stretching & Yoga';
+          } else if (programId === 'lifting') {
+            if (dow === 1) sessionKey = 'Upper Body A';
+            else if (dow === 2) sessionKey = 'Lower Body A';
+            else if (dow === 3) sessionKey = 'Stretching & Yoga';
+            else if (dow === 4) sessionKey = 'Upper Body B';
+            else if (dow === 5) sessionKey = 'Lower Body B';
+            else if (dow === 6) sessionKey = 'Core & Conditioning';
+            else sessionKey = 'Stretching & Yoga';
+            if (day === 30) sessionKey = 'Stretching & Yoga';
+          } else if (programId === 'free') {
+            sessionKey = 'Free Exercise';
+          }
+
+          days.push({
+            day,
+            week,
+            sessionKey,
+            badgeOverride: '',
+            badgeClassOverride: '',
+            hasScheduledRide: false,
+            defaultRideDuration: 20,
+            defaultRideIntensity: 'zone2',
+            hasScheduledRun: false,
+            defaultRunDistance: 2.0,
+            defaultRunDuration: 22,
+            defaultRunIntensity: 'easy',
+            runTargetNote: '',
+          });
+        }
+        return days;
+      }
+
+      const SCHEDULES_CACHE = {
+        hybrid: buildProgramSchedule('hybrid'),
+        bodyweight: buildProgramSchedule('bodyweight'),
+        lifting: buildProgramSchedule('lifting'),
+        free: buildProgramSchedule('free'),
+      };
+
+      // =========================================================================
+      // 2. STATE MANAGEMENT & PERSISTENCE
+      // =========================================================================
+      const DEFAULT_STATE = {
+        selectedDay: 1,
+        program: 'hybrid',
+        profile: {
+          weight: '',
+          unit: 'lbs',
+          age: '',
+          gender: 'unspecified',
+        },
+        challenge: {
+          myName: 'Me',
+          rival: null,
+        },
+        days: {},
+      };
+
+      let state = loadState();
+
+      function getSchedule() {
+        return SCHEDULES_CACHE[state.program] || SCHEDULES_CACHE.hybrid;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return {
+            selectedDay: parsed.selectedDay >= 1 && parsed.selectedDay <= 30 ? parsed.selectedDay : 1,
+            program: PROGRAMS[parsed.program] ? parsed.program : 'hybrid',
+            profile: Object.assign({}, DEFAULT_STATE.profile, parsed.profile || {}),
+            challenge: Object.assign({}, DEFAULT_STATE.challenge, parsed.challenge || {}),
+            days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {},
+          };
+        } catch (err) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function getDayData(dayNum) {
+        const item = getSchedule()[dayNum - 1];
+        const session = SESSIONS[item.sessionKey];
+        if (!state.days[dayNum]) {
+          state.days[dayNum] = {
+            completed: false,
+            duration: session.defaultDuration,
+            notes: '',
+            exercises: {},
+            customExercises: [],
+            cycling: {
+              enabled: item.hasScheduledRide,
+              done: false,
+              duration: item.defaultRideDuration,
+              intensity: item.defaultRideIntensity,
+              notes: '',
+            },
+            run: {
+              enabled: item.hasScheduledRun,
+              done: false,
+              distance: item.defaultRunDistance,
+              duration: item.defaultRunDuration,
+              intensity: item.defaultRunIntensity,
+              notes: '',
+            },
+          };
+        }
+
+        const d = state.days[dayNum];
+        if (typeof d.duration !== 'number' || d.duration <= 0) d.duration = session.defaultDuration;
+        if (!d.exercises || typeof d.exercises !== 'object') d.exercises = {};
+        if (!Array.isArray(d.customExercises)) d.customExercises = [];
+        if (!d.cycling || typeof d.cycling !== 'object') {
+          d.cycling = {
+            enabled: item.hasScheduledRide,
+            done: false,
+            duration: item.defaultRideDuration,
+            intensity: item.defaultRideIntensity,
+            notes: '',
+          };
+        }
+        if (!d.run || typeof d.run !== 'object') {
+          d.run = {
+            enabled: item.hasScheduledRun,
+            done: false,
+            distance: item.defaultRunDistance,
+            duration: item.defaultRunDuration,
+            intensity: item.defaultRunIntensity,
+            notes: '',
+          };
+        }
+
+        for (const ex of session.exercises) {
+          if (!d.exercises[ex.id]) {
+            d.exercises[ex.id] = {
+              done: false,
+              weight: ex.defaultWeight,
+              setsReps: ex.target,
+              notes: '',
+            };
+          }
+        }
+        return d;
+      }
+
+      function checkAutoComplete(dayNum) {
+        const item = getSchedule()[dayNum - 1];
+        const session = SESSIONS[item.sessionKey];
+        const d = getDayData(dayNum);
+
+        let shouldComplete = false;
+        if (session.isFree) {
+          const anyCustomDone = (d.customExercises || []).some((c) => c.done);
+          const anyCardioDone = (d.cycling && d.cycling.done) || (d.run && d.run.done);
+          shouldComplete = anyCustomDone || anyCardioDone;
+        } else {
+          const allExDone = session.exercises.length > 0 && session.exercises.every((ex) => d.exercises[ex.id] && d.exercises[ex.id].done);
+          const rideOk = !item.hasScheduledRide || (d.cycling && d.cycling.done);
+          const runOk = !item.hasScheduledRun || (d.run && d.run.done);
+          shouldComplete = allExDone && rideOk && runOk;
+        }
+
+        if (shouldComplete && !d.completed) {
+          d.completed = true;
+          saveState();
+          updateDashboard();
+          renderCalendar();
+          renderDetailPanel();
+          showToast(`Day ${dayNum} complete!`);
+          return true;
+        }
+        return false;
+      }
+
+      // =========================================================================
+      // 3. POINTS & CONSISTENCY STREAK MULTIPLIER ENGINE
+      // =========================================================================
+      function getMultiplierForStreak(streak) {
+        if (streak >= 14) return 2.0;
+        if (streak >= 7) return 1.5;
+        if (streak >= 3) return 1.25;
+        return 1.0;
+      }
+
+      function calculateAllPoints() {
+        const schedule = getSchedule();
+        const byDay = {};
+        let runningStreak = 0;
+        let totalPoints = 0;
+        let latestActiveStreak = 0;
+
+        for (const item of schedule) {
+          const session = SESSIONS[item.sessionKey];
+          const d = state.days[item.day];
+          const isCompleted = !!(d && d.completed);
+
+          if (isCompleted) {
+            runningStreak++;
+            latestActiveStreak = runningStreak;
+          } else {
+            runningStreak = 0;
+          }
+
+          let rawBonus = 0;
+          let activeExtras = false;
+
+          if (d) {
+            for (const ex of session.exercises) {
+              if (d.exercises && d.exercises[ex.id] && d.exercises[ex.id].done) {
+                rawBonus += session.isYoga ? 5 : 10;
+              }
+            }
+            if (Array.isArray(d.customExercises)) {
+              for (const cx of d.customExercises) {
+                if (!cx.done) continue;
+                activeExtras = true;
+                if (cx.category === 'cardio') {
+                  rawBonus += Math.max(5, parseInt(cx.minutes, 10) || 0);
+                } else {
+                  rawBonus += 10;
+                }
+              }
+            }
+            if (d.cycling && d.cycling.enabled && d.cycling.done) {
+              activeExtras = true;
+              rawBonus += Math.max(0, parseInt(d.cycling.duration, 10) || 0);
+            }
+            if (d.run && d.run.enabled && d.run.done) {
+              activeExtras = true;
+              rawBonus += Math.max(0, parseInt(d.run.duration, 10) || 0);
+            }
+          }
+
+          const cappedBonus = Math.min(60, rawBonus);
+          const basePts = isCompleted ? (session.isYoga && !activeExtras ? 30 : 50) : 0;
+          const multiplier = isCompleted ? getMultiplierForStreak(runningStreak) : 1.0;
+          const dayPoints = Math.round((basePts + cappedBonus) * multiplier);
+
+          byDay[item.day] = {
+            basePts,
+            cappedBonus,
+            rawBonus,
+            multiplier,
+            streakOnDay: runningStreak,
+            dayPoints,
+          };
+          totalPoints += dayPoints;
+        }
+
+        return {
+          byDay,
+          totalPoints,
+          currentMultiplier: getMultiplierForStreak(latestActiveStreak),
+        };
+      }
+
+      // =========================================================================
+      // 4. UTILITY, CALORIE & PACE HELPERS
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getWeightKg() {
+        const w = parseFloat(state.profile.weight);
+        if (!w || w <= 0) return null;
+        return state.profile.unit === 'kg' ? w : w * 0.453592;
+      }
+
+      function estimateCalories(met, minutes) {
+        const kg = getWeightKg();
+        if (!kg || !minutes || minutes <= 0) return null;
+        let factor = 1.0;
+        const age = parseInt(state.profile.age, 10);
+        if (age && age > 30) {
+          factor *= Math.max(0.85, 1 - (age - 30) * 0.002);
+        }
+        if (state.profile.gender === 'female') factor *= 0.94;
+        return Math.round(((met * 3.5 * kg) / 200) * minutes * factor);
+      }
+
+      function estimateDayTotalCalories(item, dayData) {
+        if (!getWeightKg()) return null;
+        const session = SESSIONS[item.sessionKey];
+        let total = session.isFree ? 0 : (estimateCalories(session.met, dayData.duration || session.defaultDuration) || 0);
+        if (Array.isArray(dayData.customExercises)) {
+          for (const cx of dayData.customExercises) {
+            if (!cx.done) continue;
+            if (cx.category === 'cardio') {
+              total += estimateCalories(7.0, parseInt(cx.minutes, 10) || 20) || 0;
+            } else {
+              total += estimateCalories(5.0, 10) || 0;
+            }
+          }
+        }
+        if (dayData.cycling && dayData.cycling.enabled) {
+          const cInfo = CYCLING_INTENSITIES[dayData.cycling.intensity] || CYCLING_INTENSITIES.zone2;
+          total += estimateCalories(cInfo.met, dayData.cycling.duration || 0) || 0;
+        }
+        if (dayData.run && dayData.run.enabled) {
+          const rInfo = RUN_INTENSITIES[dayData.run.intensity] || RUN_INTENSITIES.easy;
+          total += estimateCalories(rInfo.met, dayData.run.duration || 0) || 0;
+        }
+        return total;
+      }
+
+      function formatPace(distanceMi, durationMin) {
+        const dist = parseFloat(distanceMi);
+        const dur = parseFloat(durationMin);
+        if (!dist || dist <= 0 || !dur || dur <= 0) return '—';
+        const paceMin = dur / dist;
+        const mins = Math.floor(paceMin);
+        let secs = Math.round((paceMin - mins) * 60);
+        if (secs === 60) return `${mins + 1}:00 /mi`;
+        return `${mins}:${secs < 10 ? '0' : ''}${secs} /mi`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const inner = document.getElementById('toast-inner');
+        if (!toast || !inner) return;
+        inner.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2400);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg || 'Copied to clipboard!');
+        } catch (err) {
+          showToast('Could not copy automatically.');
+        }
+      }
+
+      // =========================================================================
+      // 5. REST & HOLD TIMER
+      // =========================================================================
+      let timerTotalSec = 60;
+      let timerRemainSec = 60;
+      let timerInterval = null;
+
+      function playBeep() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        } catch (err) {
+          // Ignore audio errors
+        }
+      }
+
+      function updateTimerDisplay() {
+        const el = document.getElementById('timer-display');
+        if (!el) return;
+        const m = Math.floor(timerRemainSec / 60);
+        const s = timerRemainSec % 60;
+        const formatted = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+        el.textContent = formatted;
+        const mobLabel = document.getElementById('mob-timer-label');
+        if (mobLabel) {
+          mobLabel.textContent = timerInterval ? formatted : 'Timer';
+        }
+      }
+
+      function setTimerPreset(seconds, autoStart) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerTotalSec = seconds;
+        timerRemainSec = seconds;
+        updateTimerDisplay();
+
+        const toggleBtn = document.getElementById('btn-timer-toggle');
+        if (toggleBtn) toggleBtn.textContent = 'Start';
+
+        document.querySelectorAll('.timer-preset-btn').forEach((btn) => {
+          const val = parseInt(btn.getAttribute('data-timer-preset'), 10);
+          if (val === seconds) {
+            btn.className = 'timer-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition';
+          } else {
+            btn.className = 'timer-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+          }
+        });
+
+        if (autoStart) {
+          toggleTimer();
+        }
+      }
+
+      function toggleTimer() {
+        const toggleBtn = document.getElementById('btn-timer-toggle');
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          if (toggleBtn) toggleBtn.textContent = 'Resume';
+          updateTimerDisplay();
+          return;
+        }
+        if (timerRemainSec <= 0) timerRemainSec = timerTotalSec;
+        if (toggleBtn) toggleBtn.textContent = 'Pause';
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+          timerRemainSec--;
+          updateTimerDisplay();
+          if (timerRemainSec <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            if (toggleBtn) toggleBtn.textContent = 'Start';
+            updateTimerDisplay();
+            playBeep();
+            showToast('Timer done!');
+          }
+        }, 1000);
+      }
+
+      // =========================================================================
+      // 6. DASHBOARD & CALENDAR RENDERING
+      // =========================================================================
+      function updateProgramPickerUI() {
+        document.querySelectorAll('.program-pill-btn').forEach((btn) => {
+          const pid = btn.getAttribute('data-program-id');
+          if (pid === state.program) {
+            btn.className = 'program-pill-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-sm';
+          } else {
+            btn.className = 'program-pill-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+          }
+        });
+      }
+
+      function updateProfileStatusUI() {
+        const pill = document.getElementById('profile-status-pill');
+        if (!pill) return;
+        if (getWeightKg()) {
+          pill.textContent = `${state.profile.weight} ${state.profile.unit}`;
+          pill.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700';
+        } else {
+          pill.textContent = 'Not set';
+          pill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500';
+        }
+      }
+
+      function updateDashboard() {
+        const schedule = getSchedule();
+        const pointsReport = calculateAllPoints();
+        let completedCount = 0;
+        let ridesCount = 0;
+        let runsCount = 0;
+        let totalMiles = 0;
+        let totalCalories = 0;
+        let highestCompleted = 0;
+        let firstIncompleteDay = 30;
+        let foundIncomplete = false;
+
+        for (const item of schedule) {
+          const d = state.days[item.day];
+          if (d && d.cycling && d.cycling.enabled && d.cycling.done) ridesCount++;
+          if (d && d.run && d.run.enabled && d.run.done) {
+            runsCount++;
+            totalMiles += parseFloat(d.run.distance) || 0;
+          }
+          if (d && d.completed) {
+            completedCount++;
+            highestCompleted = item.day;
+            const kcal = estimateDayTotalCalories(item, d);
+            if (kcal) totalCalories += kcal;
+          } else if (!foundIncomplete) {
+            firstIncompleteDay = item.day;
+            foundIncomplete = true;
+          }
+        }
+
+        let streak = 0;
+        if (highestCompleted > 0) {
+          for (let day = highestCompleted; day >= 1; day--) {
+            if (state.days[day] && state.days[day].completed) {
+              streak++;
+            } else {
+              break;
+            }
+          }
+        }
+
+        const pct = Math.round((completedCount / 30) * 100);
+        const mult = getMultiplierForStreak(streak);
+        document.getElementById('stat-completed').textContent = completedCount;
+        document.getElementById('stat-points').innerHTML = `${pointsReport.totalPoints.toLocaleString()} <span class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/70">${mult.toFixed(mult % 1 === 0 ? 1 : 2)}x</span>`;
+        document.getElementById('stat-streak').textContent = `${streak} ${streak === 1 ? 'day' : 'days'}`;
+        document.getElementById('stat-rides').textContent = ridesCount;
+        document.getElementById('stat-runs').innerHTML = `${runsCount} <span class="text-xs font-semibold text-slate-400">(${totalMiles.toFixed(1)} mi)</span>`;
+        document.getElementById('stat-calories').textContent = getWeightKg() ? `${totalCalories.toLocaleString()} kcal` : '—';
+        document.getElementById('progress-bar').style.width = `${pct}%`;
+        document.getElementById('stat-pct').textContent = `${pct}% complete`;
+
+        const nextItem = schedule[firstIncompleteDay - 1];
+        const nextLabel = nextItem.badgeOverride || SESSIONS[nextItem.sessionKey].shortLabel;
+        document.getElementById('stat-next-up').textContent =
+          completedCount === 30
+            ? 'All 30 days completed!'
+            : `Next up: Day ${firstIncompleteDay} (${nextLabel})`;
+
+        updateProgramPickerUI();
+        updateProfileStatusUI();
+        updateCalendarSummaryBar();
+        updateHeaderChallengeBadge();
+      }
+
+      function updateCalendarSummaryBar() {
+        const item = getSchedule()[state.selectedDay - 1];
+        const label = item.badgeOverride || SESSIONS[item.sessionKey].shortLabel;
+        const calPanel = document.getElementById('calendar-panel');
+        const isOpen = calPanel && !calPanel.classList.contains('hidden');
+        const badge = document.getElementById('calendar-summary-badge');
+        if (badge) {
+          badge.textContent = `(Viewing Day ${state.selectedDay}: ${label} · Click to ${isOpen ? 'collapse' : 'expand'})`;
+        }
+        const prevBtn = document.getElementById('btn-quick-prev-day');
+        const nextBtn = document.getElementById('btn-quick-next-day');
+        if (prevBtn) prevBtn.disabled = state.selectedDay <= 1;
+        if (nextBtn) nextBtn.disabled = state.selectedDay >= 30;
+        const mobPrev = document.getElementById('mob-btn-prev');
+        const mobNext = document.getElementById('mob-btn-next');
+        if (mobPrev) mobPrev.disabled = state.selectedDay <= 1;
+        if (mobNext) mobNext.disabled = state.selectedDay >= 30;
+      }
+
+      function selectDay(dayNum) {
+        if (dayNum < 1 || dayNum > 30) return;
+        state.selectedDay = dayNum;
+        saveState();
+        renderCalendar();
+        renderDetailPanel();
+        updateCalendarSummaryBar();
+      }
+
+      function renderCalendar() {
+        const container = document.getElementById('calendar-container');
+        if (!container) return;
+
+        const schedule = getSchedule();
+        let html = '';
+        for (let week = 1; week <= 4; week++) {
+          const weekDays = schedule.filter((d) => d.week === week);
+          const dayRange = week === 4 ? 'Days 22–30' : `Days ${(week - 1) * 7 + 1}–${week * 7}`;
+
+          html += `
+            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-900">Week ${week}</span>
+                <span class="text-[11px] font-semibold text-slate-400 shrink-0">${dayRange}</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1.5">
+          `;
+
+          for (const item of weekDays) {
+            const d = state.days[item.day];
+            const isCompleted = d && d.completed;
+            const isSelected = state.selectedDay === item.day;
+            const sess = SESSIONS[item.sessionKey];
+            const dotClass = item.hasScheduledRun
+              ? 'bg-orange-500'
+              : item.hasScheduledRide
+              ? 'bg-sky-500'
+              : sess.dotClass;
+            const shortText = item.hasScheduledRun
+              ? 'Run'
+              : item.hasScheduledRide
+              ? 'Ride'
+              : sess.shortLabel.slice(0, 7);
+
+            html += `
+              <button
+                type="button"
+                data-select-day="${item.day}"
+                class="relative flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-center transition ${
+                  isSelected
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                    : isCompleted
+                    ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100/70'
+                    : 'bg-white text-slate-700 border-slate-200/80 hover:border-indigo-300'
+                }"
+              >
+                <span class="text-xs font-extrabold">${item.day}</span>
+                <span class="text-[9px] font-semibold truncate w-full ${isSelected ? 'text-indigo-100' : 'text-slate-400'}">${escapeHtml(shortText)}</span>
+                <span class="mt-1 w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : isCompleted ? 'bg-emerald-500' : dotClass}"></span>
+              </button>
+            `;
+          }
+
+          html += `</div></div>`;
+        }
+
+        container.innerHTML = html;
+        container.querySelectorAll('[data-select-day]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectDay(parseInt(btn.getAttribute('data-select-day'), 10));
+          });
+        });
+      }
+
+      // =========================================================================
+      // 7. SELECTED DAY DETAIL PANEL
+      // =========================================================================
+      function renderDetailPanel() {
+        const panel = document.getElementById('detail-panel');
+        if (!panel) return;
+
+        const item = getSchedule()[state.selectedDay - 1];
+        const session = SESSIONS[item.sessionKey];
+        const d = getDayData(item.day);
+        const focus = WEEK_FOCUS[item.week];
+        const badgeLabel = item.badgeOverride || session.shortLabel;
+        const badgeClass = item.badgeClassOverride || session.badgeClass;
+        const dayKcal = estimateDayTotalCalories(item, d);
+        const dayPtsInfo = calculateAllPoints().byDay[item.day];
+
+        const doneExCount = session.exercises.filter((ex) => d.exercises[ex.id] && d.exercises[ex.id].done).length;
+        const totalExCount = session.exercises.length;
+
+        let html = `
+          <!-- Day Header -->
+          <div class="p-5 border-b border-slate-100 flex flex-wrap items-start justify-between gap-4 bg-gradient-to-r from-slate-50/80 to-white">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Day ${item.day} of 30</span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeClass}">${escapeHtml(badgeLabel)}</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/80" title="Base: ${dayPtsInfo.basePts} + Bonus: ${dayPtsInfo.cappedBonus} × ${dayPtsInfo.multiplier}x">★ ${dayPtsInfo.dayPoints} pts${dayPtsInfo.multiplier > 1 ? ` (${dayPtsInfo.multiplier}x)` : ''}</span>
+                ${d.completed ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ Completed</span>' : ''}
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">${escapeHtml(session.type)}</h2>
+              <p class="text-xs sm:text-sm text-slate-500">${escapeHtml(session.subtitle)}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              ${!session.isFree ? `
+                <div class="flex items-center gap-1.5 bg-slate-100/80 border border-slate-200/80 rounded-xl px-2.5 py-1.5">
+                  <span class="text-[11px] font-semibold text-slate-500">Min:</span>
+                  <input id="day-duration-input" type="number" min="5" max="180" value="${d.duration}" class="w-12 text-xs font-bold text-slate-900 bg-white border border-slate-200 rounded-lg px-1.5 py-0.5 text-center focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                </div>
+              ` : ''}
+              ${dayKcal ? `<span class="text-xs font-bold px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/70">~${dayKcal} kcal</span>` : ''}
+              <button id="btn-toggle-complete" type="button" class="px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition ${
+                d.completed
+                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                  : 'bg-slate-900 text-white hover:bg-slate-800'
+              }">
+                ${d.completed ? '✓ Day Completed' : 'Mark Day Complete'}
+              </button>
+            </div>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- Week Focus Banner -->
+            ${state.program === 'hybrid' ? `
+              <div class="rounded-xl border px-4 py-3 text-xs leading-relaxed ${focus.color}">
+                <span class="font-bold">${escapeHtml(focus.title)}:</span> ${escapeHtml(focus.desc)}
+              </div>
+            ` : `
+              <div class="rounded-xl border px-4 py-3 text-xs leading-relaxed bg-slate-50 border-slate-200/80 text-slate-700">
+                <span class="font-bold text-slate-900">${escapeHtml(PROGRAMS[state.program].name)} · Week ${item.week}:</span> ${escapeHtml(PROGRAMS[state.program].desc)}
+              </div>
+            `}
+        `;
+
+        // Scheduled Exercises List
+        if (session.exercises.length > 0) {
+          html += `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">${session.isYoga ? 'Guided Stretching &amp; Yoga Flow' : 'Scheduled Exercises'}</h3>
+                <span class="text-xs font-semibold text-slate-500">${doneExCount} / ${totalExCount} checked</span>
+              </div>
+          `;
+
+          for (const ex of session.exercises) {
+            const ed = d.exercises[ex.id];
+            html += `
+              <div class="rounded-2xl border ${ed.done ? 'border-emerald-200 bg-emerald-50/25' : 'border-slate-200/80 bg-white'} p-4 space-y-3 transition">
+                <div class="flex items-start justify-between gap-3">
+                  <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0 py-0.5">
+                    <input type="checkbox" data-ex-done="${ex.id}" ${ed.done ? 'checked' : ''} class="mt-0.5 w-5 h-5 rounded text-emerald-600 border-slate-300 focus:ring-emerald-500 shrink-0" />
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-sm font-bold ${ed.done ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(ex.name)}</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${escapeHtml(ex.target)}</span>
+                      </div>
+                      <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHtml(ex.cue)}</p>
+                    </div>
+                  </label>
+                  <button type="button" data-quick-timer="${ex.restSec}" class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition" title="Start ${ex.restSec}s timer">
+                    ⏱ ${ex.restSec}s
+                  </button>
+                </div>
+
+                ${!session.isYoga ? `
+                  <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-1">
+                    <div class="md:col-span-5 space-y-1.5">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        ${WEIGHT_PILLS.map((w) => `
+                          <button type="button" data-weight-pill="${ex.id}" data-weight-val="${w}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${
+                            String(ed.weight) === w
+                              ? 'bg-indigo-600 text-white'
+                              : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                          }">${w === 'BW' ? 'BW' : w + 'lb'}</button>
+                        `).join('')}
+                        <input type="text" data-ex-weight="${ex.id}" value="${escapeHtml(ed.weight)}" placeholder="lb" class="w-16 px-2 py-1.5 text-xs font-bold text-center bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                      </div>
+                    </div>
+                    <div class="md:col-span-3">
+                      <input type="text" data-ex-sets="${ex.id}" value="${escapeHtml(ed.setsReps)}" placeholder="Sets × Reps" class="w-full px-3 py-1.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                    </div>
+                    <div class="md:col-span-4">
+                      <input type="text" data-ex-notes="${ex.id}" value="${escapeHtml(ed.notes)}" placeholder="Form or effort notes..." class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                    </div>
+                  </div>
+                ` : `
+                  <div class="pt-1">
+                    <input type="text" data-ex-notes="${ex.id}" value="${escapeHtml(ed.notes)}" placeholder="Mobility / tightness notes..." class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  </div>
+                `}
+              </div>
+            `;
+          }
+          html += `</div>`;
+        }
+
+        // Free Exercise / Custom Activity Logger (Available on EVERY Day)
+        const customList = d.customExercises || [];
+        html += `
+          <div class="rounded-2xl border ${session.isFree ? 'border-emerald-200 bg-emerald-50/35' : 'border-slate-200/90 bg-slate-50/60'} p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">${session.isFree ? 'Log Your Workouts &amp; Activities' : 'Free Exercise / Custom Add-On'}</h3>
+                <p class="text-xs text-slate-500">Add any exercise, sport, or cardio (+10 pts per lift · +1 pt/min cardio, daily bonus cap +60)</p>
+              </div>
+              ${customList.length > 0 ? `<span class="text-xs font-bold text-emerald-700">${customList.filter((c) => c.done).length} logged</span>` : ''}
+            </div>
+
+            ${customList.length > 0 ? `
+              <div class="space-y-2">
+                ${customList.map((cx) => `
+                  <div class="flex flex-wrap items-center justify-between gap-2 bg-white border ${cx.done ? 'border-emerald-200' : 'border-slate-200'} rounded-xl px-3 py-2.5">
+                    <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                      <input type="checkbox" data-custom-done="${escapeHtml(cx.id)}" ${cx.done ? 'checked' : ''} class="w-4 h-4 rounded text-emerald-600 border-slate-300 focus:ring-emerald-500" />
+                      <div class="min-w-0">
+                        <span class="text-xs sm:text-sm font-bold ${cx.done ? 'text-slate-900' : 'text-slate-500'}">${escapeHtml(cx.name)}</span>
+                        <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold ${cx.category === 'cardio' ? 'bg-sky-50 text-sky-700' : 'bg-indigo-50 text-indigo-700'}">
+                          ${cx.category === 'cardio' ? `${cx.minutes} min · +${Math.max(5, parseInt(cx.minutes, 10) || 0)} pts` : `${escapeHtml(cx.detail || 'Strength')} · +10 pts`}
+                        </span>
+                      </div>
+                    </label>
+                    <button type="button" data-custom-remove="${escapeHtml(cx.id)}" class="text-xs font-semibold text-slate-400 hover:text-rose-600 px-1.5 py-0.5 transition" title="Remove activity">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+              <input id="custom-ex-name" type="text" placeholder="e.g. Kettlebell Swings, Basketball, Swim..." class="sm:col-span-5 px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
+              <select id="custom-ex-category" class="sm:col-span-3 px-2.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                <option value="strength">Strength / Lift (+10 pts)</option>
+                <option value="cardio">Cardio / Sport (+1 pt/min)</option>
+              </select>
+              <input id="custom-ex-detail" type="text" placeholder="3×12 @ 30 lb" class="sm:col-span-2 px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+              <button id="btn-add-custom-ex" type="button" class="sm:col-span-2 px-3 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">+ Add</button>
+            </div>
+          </div>
+        `;
+
+        // Indoor Cycling Trainer Ride Logger
+        const ride = d.cycling;
+        const rideInfo = CYCLING_INTENSITIES[ride.intensity] || CYCLING_INTENSITIES.zone2;
+        const rideKcal = estimateCalories(rideInfo.met, ride.duration);
+        html += `
+          <div class="rounded-2xl border ${ride.enabled ? 'border-sky-200 bg-sky-50/35' : 'border-slate-200/80 bg-slate-50/40'} p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-slate-900">Indoor Cycling Trainer Ride</span>
+                ${item.hasScheduledRide ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Scheduled</span>' : ''}
+                ${ride.enabled && rideKcal ? `<span class="text-[11px] font-semibold text-sky-700">~${rideKcal} kcal</span>` : ''}
+              </div>
+              ${!ride.enabled ? `
+                <button id="btn-enable-ride" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-sky-700 bg-sky-100/80 hover:bg-sky-100 transition">+ Log Ride</button>
+              ` : `
+                <div class="flex items-center gap-3">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-sky-800">
+                    <input id="ride-done-cb" type="checkbox" ${ride.done ? 'checked' : ''} class="w-4 h-4 rounded text-sky-600 border-slate-300 focus:ring-sky-500" />
+                    Ride Done
+                  </label>
+                  ${!item.hasScheduledRide ? '<button id="btn-disable-ride" type="button" class="text-xs font-semibold text-slate-400 hover:text-rose-600">Remove</button>' : ''}
+                </div>
+              `}
+            </div>
+
+            ${ride.enabled ? `
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
+                <div class="md:col-span-5 space-y-1.5">
+                  <label class="block text-[11px] font-semibold text-slate-500">Duration (min)</label>
+                  <div class="flex flex-wrap items-center gap-1">
+                    ${RIDE_DURATION_PRESETS.map((m) => `
+                      <button type="button" data-ride-dur="${m}" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${
+                        Number(ride.duration) === m ? 'bg-sky-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                      }">${m}m</button>
+                    `).join('')}
+                    <input id="ride-duration-input" type="number" min="5" max="180" value="${ride.duration}" class="w-14 px-2 py-1 text-xs font-bold text-center bg-white border border-slate-200 rounded-lg" />
+                  </div>
+                </div>
+                <div class="md:col-span-4 space-y-1.5">
+                  <label class="block text-[11px] font-semibold text-slate-500">Intensity</label>
+                  <select id="ride-intensity-select" class="w-full px-3 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-xl">
+                    ${Object.entries(CYCLING_INTENSITIES).map(([k, v]) => `
+                      <option value="${k}" ${ride.intensity === k ? 'selected' : ''}>${v.label}</option>
+                    `).join('')}
+                  </select>
+                </div>
+                <div class="md:col-span-3 space-y-1.5">
+                  <label class="block text-[11px] font-semibold text-slate-500">Cadence / Notes</label>
+                  <input id="ride-notes-input" type="text" value="${escapeHtml(ride.notes)}" placeholder="e.g. 85 rpm smooth" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl" />
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        // 10K Ramp-Up Run Logger
+        const run = d.run;
+        const runInfo = RUN_INTENSITIES[run.intensity] || RUN_INTENSITIES.easy;
+        const runKcal = estimateCalories(runInfo.met, run.duration);
+        html += `
+          <div class="rounded-2xl border ${run.enabled ? 'border-orange-200 bg-orange-50/35' : 'border-slate-200/80 bg-slate-50/40'} p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold text-slate-900">10K Ramp-Up Run Logger</span>
+                ${item.hasScheduledRun ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">Scheduled</span>' : ''}
+                ${run.enabled ? `<span class="text-[11px] font-bold text-orange-700">${formatPace(run.distance, run.duration)}</span>` : ''}
+                ${run.enabled && runKcal ? `<span class="text-[11px] font-semibold text-slate-500">~${runKcal} kcal</span>` : ''}
+              </div>
+              ${!run.enabled ? `
+                <button id="btn-enable-run" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-orange-700 bg-orange-100/80 hover:bg-orange-100 transition">+ Log Run</button>
+              ` : `
+                <div class="flex items-center gap-3">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-orange-800">
+                    <input id="run-done-cb" type="checkbox" ${run.done ? 'checked' : ''} class="w-4 h-4 rounded text-orange-600 border-slate-300 focus:ring-orange-500" />
+                    Run Done
+                  </label>
+                  ${!item.hasScheduledRun ? '<button id="btn-disable-run" type="button" class="text-xs font-semibold text-slate-400 hover:text-rose-600">Remove</button>' : ''}
+                </div>
+              `}
+            </div>
+
+            ${item.runTargetNote && run.enabled ? `<p class="text-xs text-orange-800/80">${escapeHtml(item.runTargetNote)}</p>` : ''}
+
+            ${run.enabled ? `
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
+                <div class="md:col-span-5 space-y-1.5">
+                  <label class="block text-[11px] font-semibold text-slate-500">Distance (miles)</label>
+                  <div class="flex flex-wrap items-center gap-1">
+                    ${RUN_DISTANCE_PRESETS.map((mi) => `
+                      <button type="button" data-run-dist="${mi}" class="px-2 py-1 rounded-lg text-xs font-bold transition ${
+                        Number(run.distance) === mi ? 'bg-orange-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                      }">${mi}mi</button>
+                    `).join('')}
+                    <input id="run-distance-input" type="number" step="0.1" min="0.5" max="26.2" value="${run.distance}" class="w-14 px-2 py-1 text-xs font-bold text-center bg-white border border-slate-200 rounded-lg" />
+                  </div>
+                </div>
+                <div class="md:col-span-2 space-y-1.5">
+                  <label class="block text-[11px] font-semibold text-slate-500">Time (min)</label>
+                  <input id="run-duration-input" type="number" min="5" max="240" value="${run.duration}" class="w-full px-2.5 py-1.5 text-xs font-bold bg-white border border-slate-200 rounded-xl" />
+                </div>
+                <div class="md:col-span-3 space-y-1.5">
+                  <label class="block text-[11px] font-semibold text-slate-500">Effort</label>
+                  <select id="run-intensity-select" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-xl">
+                    ${Object.entries(RUN_INTENSITIES).map(([k, v]) => `
+                      <option value="${k}" ${run.intensity === k ? 'selected' : ''}>${v.label}</option>
+                    `).join('')}
+                  </select>
+                </div>
+                <div class="md:col-span-2 space-y-1.5">
+                  <label class="block text-[11px] font-semibold text-slate-500">Notes</label>
+                  <input id="run-notes-input" type="text" value="${escapeHtml(run.notes)}" placeholder="Felt smooth" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-xl" />
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        // Daily Journal & Footer Nav
+        html += `
+            <div class="space-y-1.5">
+              <label for="day-notes-input" class="block text-xs font-bold text-slate-700">Daily Session Notes</label>
+              <textarea id="day-notes-input" rows="2" placeholder="How did energy, form, and recovery feel today?" class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">${escapeHtml(d.notes)}</textarea>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button id="btn-prev-day" type="button" ${item.day <= 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 transition">← Previous Day</button>
+              <span class="text-xs font-semibold text-slate-400">Auto-saved locally</span>
+              <button id="btn-next-day" type="button" ${item.day >= 30 ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 transition">Next Day →</button>
+            </div>
+          </div>
+        `;
+
+        panel.innerHTML = html;
+        attachDetailListeners(item, d);
+      }
+
+      function attachDetailListeners(item, d) {
+        const toggleCompleteBtn = document.getElementById('btn-toggle-complete');
+        if (toggleCompleteBtn) {
+          toggleCompleteBtn.addEventListener('click', () => {
+            d.completed = !d.completed;
+            saveState();
+            updateDashboard();
+            renderCalendar();
+            renderDetailPanel();
+            showToast(d.completed ? `Day ${item.day} marked complete!` : `Day ${item.day} reopened.`);
+          });
+        }
+
+        const durInp = document.getElementById('day-duration-input');
+        if (durInp) {
+          durInp.addEventListener('change', (e) => {
+            d.duration = Math.max(5, parseInt(e.target.value, 10) || 15);
+            saveState();
+            updateDashboard();
+            renderDetailPanel();
+          });
+        }
+
+        // Scheduled exercise listeners
+        document.querySelectorAll('[data-ex-done]').forEach((cb) => {
+          cb.addEventListener('change', (e) => {
+            const exId = cb.getAttribute('data-ex-done');
+            d.exercises[exId].done = e.target.checked;
+            saveState();
+            updateDashboard();
+            if (!checkAutoComplete(item.day)) {
+              renderDetailPanel();
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-quick-timer]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sec = parseInt(btn.getAttribute('data-quick-timer'), 10) || 60;
+            setTimerPreset(sec, true);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        document.querySelectorAll('[data-weight-pill]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const exId = btn.getAttribute('data-weight-pill');
+            const val = btn.getAttribute('data-weight-val');
+            d.exercises[exId].weight = val;
+            saveState();
+            renderDetailPanel();
+          });
+        });
+
+        document.querySelectorAll('[data-ex-weight]').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const exId = inp.getAttribute('data-ex-weight');
+            d.exercises[exId].weight = e.target.value;
+            saveState();
+          });
+        });
+
+        document.querySelectorAll('[data-ex-sets]').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const exId = inp.getAttribute('data-ex-sets');
+            d.exercises[exId].setsReps = e.target.value;
+            saveState();
+          });
+        });
+
+        document.querySelectorAll('[data-ex-notes]').forEach((inp) => {
+          inp.addEventListener('input', (e) => {
+            const exId = inp.getAttribute('data-ex-notes');
+            d.exercises[exId].notes = e.target.value;
+            saveState();
+          });
+        });
+
+        // Custom / Free Exercise Logger
+        const addCustomBtn = document.getElementById('btn-add-custom-ex');
+        const customCatSel = document.getElementById('custom-ex-category');
+        const customDetailInp = document.getElementById('custom-ex-detail');
+        if (customCatSel && customDetailInp) {
+          customCatSel.addEventListener('change', () => {
+            customDetailInp.placeholder = customCatSel.value === 'cardio' ? 'Minutes (e.g. 30)' : '3×12 @ 30 lb';
+          });
+        }
+        const handleAddCustom = () => {
+          const nameInp = document.getElementById('custom-ex-name');
+          const name = (nameInp ? nameInp.value : '').trim();
+          if (!name) {
+            showToast('Enter an exercise or activity name first.');
+            return;
+          }
+          const category = customCatSel ? customCatSel.value : 'strength';
+          const rawDetail = (customDetailInp ? customDetailInp.value : '').trim();
+          const minutes = category === 'cardio' ? (parseInt(rawDetail, 10) || 20) : 0;
+          d.customExercises.push({
+            id: 'cx_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            name,
+            category,
+            detail: category === 'strength' ? (rawDetail || '3 sets') : `${minutes} min`,
+            minutes,
+            done: true,
+          });
+          saveState();
+          updateDashboard();
+          if (!checkAutoComplete(item.day)) {
+            renderDetailPanel();
+          }
+          showToast(`Added "${name}"!`);
+        };
+        if (addCustomBtn) addCustomBtn.addEventListener('click', handleAddCustom);
+        const customNameInp = document.getElementById('custom-ex-name');
+        if (customNameInp) {
+          customNameInp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handleAddCustom();
+            }
+          });
+        }
+        document.querySelectorAll('[data-custom-done]').forEach((cb) => {
+          cb.addEventListener('change', (e) => {
+            const cid = cb.getAttribute('data-custom-done');
+            const target = (d.customExercises || []).find((c) => c.id === cid);
+            if (target) {
+              target.done = e.target.checked;
+              saveState();
+              updateDashboard();
+              if (!checkAutoComplete(item.day)) {
+                renderDetailPanel();
+              }
+            }
+          });
+        });
+        document.querySelectorAll('[data-custom-remove]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cid = btn.getAttribute('data-custom-remove');
+            d.customExercises = (d.customExercises || []).filter((c) => c.id !== cid);
+            saveState();
+            updateDashboard();
+            renderDetailPanel();
+          });
+        });
+
+        // Indoor Cycling listeners
+        const enableRideBtn = document.getElementById('btn-enable-ride');
+        if (enableRideBtn) {
+          enableRideBtn.addEventListener('click', () => {
+            d.cycling.enabled = true;
+            saveState();
+            renderDetailPanel();
+          });
+        }
+        const disableRideBtn = document.getElementById('btn-disable-ride');
+        if (disableRideBtn) {
+          disableRideBtn.addEventListener('click', () => {
+            d.cycling.enabled = false;
+            d.cycling.done = false;
+            saveState();
+            updateDashboard();
+            renderDetailPanel();
+          });
+        }
+        const rideDoneCb = document.getElementById('ride-done-cb');
+        if (rideDoneCb) {
+          rideDoneCb.addEventListener('change', (e) => {
+            d.cycling.done = e.target.checked;
+            saveState();
+            updateDashboard();
+            if (!checkAutoComplete(item.day)) {
+              renderDetailPanel();
+            }
+          });
+        }
+        document.querySelectorAll('[data-ride-dur]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            d.cycling.duration = parseInt(btn.getAttribute('data-ride-dur'), 10);
+            saveState();
+            updateDashboard();
+            renderDetailPanel();
+          });
+        });
+        const rideDurInp = document.getElementById('ride-duration-input');
+        if (rideDurInp) {
+          rideDurInp.addEventListener('change', (e) => {
+            d.cycling.duration = Math.max(5, parseInt(e.target.value, 10) || 20);
+            saveState();
+            updateDashboard();
+            renderDetailPanel();
+          });
+        }
+        const rideIntSel = document.getElementById('ride-intensity-select');
+        if (rideIntSel) {
+          rideIntSel.addEventListener('change', (e) => {
+            d.cycling.intensity = e.target.value;
+            saveState();
+            updateDashboard();
+            renderDetailPanel();
+          });
+        }
+        const rideNotesInp = document.getElementById('ride-notes-input');
+        if (rideNotesInp) {
+          rideNotesInp.addEventListener('input', (e) => {
+            d.cycling.notes = e.target.value;
+            saveState();
+          });
+        }
+
+        // 10K Run listeners
+        const enableRunBtn = document.getElementById('btn-enable-run');
+        if (enableRunBtn) {
+          enableRunBtn.addEventListener('click', () => {
+            d.run.enabled = true;
+            saveState();
+            renderDetailPanel();
+          });
+        }
+        const disableRunBtn = document.getElementById('btn-disable-run');
+        if (disableRunBtn) {
+          disableRunBtn.addEventListener('click', () => {
+            d.run.enabled = false;
+            d.run.done = false;
+            saveState();
+            updateDashboard();
+            renderDetailPanel();
+          });
+        }
+        const runDoneCb = document.getElementById('run-done-cb');
+        if (runDoneCb) {
+          runDoneCb.addEventListener('change', (e) => {
+            d.run.done = e.target.checked;
+            saveState();
+            updateDashboard();
+            if (!checkAutoComplete(item.day)) {
+              renderDetailPanel();
+            }
+          });
+        }
+        document.querySelectorAll('[data-run-dist]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            d.run.distance = parseFloat(btn.getAttribute('data-run-dist'));
+            saveState();
+            updateDashboard();
+            renderDetailPanel();
+          });
+        });
+        const runDistInp = document.getElementById('run-distance-input');
+        if (runDistInp) {
+          runDistInp.addEventListener('change', (e) => {
+            d.run.distance = Math.max(0.5, parseFloat(e.target.value) || 2.0);
+            saveState();
+            updateDashboard();
+            renderDetailPanel();
+          });
+        }
+        const runDurInp = document.getElementById('run-duration-input');
+        if (runDurInp) {
+          runDurInp.addEventListener('change', (e) => {
+            d.run.duration = Math.max(5, parseInt(e.target.value, 10) || 20);
+            saveState();
+            updateDashboard();
+            renderDetailPanel();
+          });
+        }
+        const runIntSel = document.getElementById('run-intensity-select');
+        if (runIntSel) {
+          runIntSel.addEventListener('change', (e) => {
+            d.run.intensity = e.target.value;
+            saveState();
+            updateDashboard();
+            renderDetailPanel();
+          });
+        }
+        const runNotesInp = document.getElementById('run-notes-input');
+        if (runNotesInp) {
+          runNotesInp.addEventListener('input', (e) => {
+            d.run.notes = e.target.value;
+            saveState();
+          });
+        }
+
+        // Day notes & nav
+        const dayNotesInp = document.getElementById('day-notes-input');
+        if (dayNotesInp) {
+          dayNotesInp.addEventListener('input', (e) => {
+            d.notes = e.target.value;
+            saveState();
+          });
+        }
+        const prevBtn = document.getElementById('btn-prev-day');
+        if (prevBtn) prevBtn.addEventListener('click', () => selectDay(item.day - 1));
+        const nextBtn = document.getElementById('btn-next-day');
+        if (nextBtn) nextBtn.addEventListener('click', () => selectDay(item.day + 1));
+      }
+
+      // =========================================================================
+      // 8. HISTORY, SUMMARY & CSV EXPORT
+      // =========================================================================
+      function renderHistoryModal() {
+        const list = document.getElementById('history-list');
+        if (!list) return;
+
+        const schedule = getSchedule();
+        const ptsMap = calculateAllPoints().byDay;
+        const loggedItems = schedule.filter((item) => {
+          const d = state.days[item.day];
+          if (!d) return false;
+          const anyEx = Object.values(d.exercises || {}).some((ex) => ex.done || ex.notes);
+          const anyCustom = Array.isArray(d.customExercises) && d.customExercises.length > 0;
+          return d.completed || anyEx || anyCustom || (d.cycling && d.cycling.done) || (d.run && d.run.done) || d.notes;
+        });
+
+        if (loggedItems.length === 0) {
+          list.innerHTML = `<div class="text-center py-10 text-sm text-slate-400">No workouts logged yet. Check off exercises or mark a day complete to build your history.</div>`;
+          return;
+        }
+
+        list.innerHTML = loggedItems
+          .map((item) => {
+            const session = SESSIONS[item.sessionKey];
+            const d = getDayData(item.day);
+            const label = item.badgeOverride || session.shortLabel;
+            const kcal = estimateDayTotalCalories(item, d);
+            const pts = ptsMap[item.day] ? ptsMap[item.day].dayPoints : 0;
+            const exSummary = session.exercises
+              .map((ex) => {
+                const ed = d.exercises[ex.id];
+                const status = ed.done ? '✓' : '○';
+                return `${status} ${ex.name}${!session.isYoga && ed.weight ? ` (${ed.weight === 'BW' ? 'BW' : ed.weight + ' lb'})` : ''}`;
+              })
+              .join(' · ');
+
+            const extras = [];
+            if (Array.isArray(d.customExercises) && d.customExercises.length > 0) {
+              extras.push('Custom: ' + d.customExercises.map((c) => `${c.done ? '✓' : '○'} ${c.name} (${c.detail})`).join(', '));
+            }
+            if (d.cycling && d.cycling.enabled && d.cycling.done) {
+              extras.push(`Ride: ${d.cycling.duration}m (${(CYCLING_INTENSITIES[d.cycling.intensity] || CYCLING_INTENSITIES.zone2).label})`);
+            }
+            if (d.run && d.run.enabled && d.run.done) {
+              extras.push(`Run: ${d.run.distance} mi in ${d.run.duration}m (${formatPace(d.run.distance, d.run.duration)})`);
+            }
+
+            return `
+              <div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50/50 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-extrabold text-slate-900">Day ${item.day}</span>
+                    <span class="text-xs font-semibold text-indigo-700">${escapeHtml(label)}</span>
+                    ${d.completed ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Completed</span>' : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">In Progress</span>'}
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-amber-700">★ ${pts} pts</span>
+                    ${kcal ? `<span class="text-xs font-semibold text-slate-500">~${kcal} kcal</span>` : ''}
+                  </div>
+                </div>
+                ${exSummary ? `<p class="text-xs text-slate-600">${escapeHtml(exSummary)}</p>` : ''}
+                ${extras.length ? `<p class="text-xs font-semibold text-slate-700">${escapeHtml(extras.join(' | '))}</p>` : ''}
+                ${d.notes ? `<p class="text-xs italic text-slate-500">"${escapeHtml(d.notes)}"</p>` : ''}
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function buildTextSummary() {
+        const stats = computeMyChallengeStats();
+        const schedule = getSchedule();
+        const ptsMap = calculateAllPoints().byDay;
+        const lines = [
+          `30-Day Challenge Summary — ${PROGRAMS[state.program].name}`,
+          `Total Points: ${stats.points} pts (${stats.multiplier}x streak) | Completed: ${stats.completed}/30 days`,
+          `Rides: ${stats.rides} | Runs: ${stats.runs} (${stats.miles.toFixed(1)} mi)`,
+          '',
+        ];
+
+        for (const item of schedule) {
+          const d = state.days[item.day];
+          if (!d) continue;
+          const anyEx = Object.values(d.exercises || {}).some((ex) => ex.done);
+          const anyCustom = Array.isArray(d.customExercises) && d.customExercises.some((c) => c.done);
+          if (!d.completed && !anyEx && !anyCustom && !(d.cycling && d.cycling.done) && !(d.run && d.run.done)) continue;
+          const session = SESSIONS[item.sessionKey];
+          const label = item.badgeOverride || session.shortLabel;
+          const pts = ptsMap[item.day] ? ptsMap[item.day].dayPoints : 0;
+          lines.push(`Day ${item.day} (${label}) — ${d.completed ? 'DONE' : 'In Progress'} [${pts} pts]`);
+          for (const ex of session.exercises) {
+            const ed = d.exercises[ex.id];
+            if (ed && ed.done) {
+              lines.push(`  - ${ex.name}: ${ed.weight} | ${ed.setsReps}${ed.notes ? ' (' + ed.notes + ')' : ''}`);
+            }
+          }
+          if (Array.isArray(d.customExercises)) {
+            for (const cx of d.customExercises) {
+              if (cx.done) lines.push(`  - Custom: ${cx.name} (${cx.detail})`);
+            }
+          }
+          if (d.cycling && d.cycling.enabled && d.cycling.done) {
+            lines.push(`  - Ride: ${d.cycling.duration} min (${(CYCLING_INTENSITIES[d.cycling.intensity] || CYCLING_INTENSITIES.zone2).label})`);
+          }
+          if (d.run && d.run.enabled && d.run.done) {
+            lines.push(`  - Run: ${d.run.distance} mi in ${d.run.duration} min (${formatPace(d.run.distance, d.run.duration)})`);
+          }
+        }
+        return lines.join('\n');
+      }
+
+      function downloadCsv() {
+        const schedule = getSchedule();
+        const ptsMap = calculateAllPoints().byDay;
+        const rows = [['Day', 'Week', 'Program', 'Session', 'Completed', 'Points', 'DurationMin', 'CustomActivities', 'RideDone', 'RideMin', 'RunDone', 'RunMiles', 'EstCalories', 'Notes']];
+        for (const item of schedule) {
+          const d = getDayData(item.day);
+          const label = item.badgeOverride || SESSIONS[item.sessionKey].shortLabel;
+          const kcal = estimateDayTotalCalories(item, d) || '';
+          const pts = ptsMap[item.day] ? ptsMap[item.day].dayPoints : 0;
+          const customStr = (d.customExercises || []).filter((c) => c.done).map((c) => `${c.name} (${c.detail})`).join('; ');
+          rows.push([
+            item.day,
+            item.week,
+            PROGRAMS[state.program].name,
+            label,
+            d.completed ? 'Yes' : 'No',
+            pts,
+            d.duration,
+            `"${customStr.replace(/"/g, '""')}"`,
+            d.cycling && d.cycling.enabled && d.cycling.done ? 'Yes' : 'No',
+            d.cycling && d.cycling.enabled ? d.cycling.duration : '',
+            d.run && d.run.enabled && d.run.done ? 'Yes' : 'No',
+            d.run && d.run.enabled ? d.run.distance : '',
+            kcal,
+            `"${String(d.notes || '').replace(/"/g, '""')}"`,
+          ]);
+        }
+        const csvContent = rows.map((r) => r.join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '30-day-workout-challenge-log.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSV downloaded!');
+      }
+
+      // =========================================================================
+      // 9. BROTHER CHALLENGE BOARD & SYNC CODES
+      // =========================================================================
+      function computeStatsFromMask(mask) {
+        let completed = 0;
+        let highest = 0;
+        for (let day = 1; day <= 30; day++) {
+          if ((mask & (1 << (day - 1))) !== 0) {
+            completed++;
+            highest = day;
+          }
+        }
+        let streak = 0;
+        if (highest > 0) {
+          for (let day = highest; day >= 1; day--) {
+            if ((mask & (1 << (day - 1))) !== 0) streak++;
+            else break;
+          }
+        }
+        return { completed, streak };
+      }
+
+      function computeMyChallengeStats() {
+        const schedule = getSchedule();
+        const pointsReport = calculateAllPoints();
+        let mask = 0;
+        let rides = 0;
+        let runs = 0;
+        let miles = 0;
+        let calories = 0;
+
+        for (const item of schedule) {
+          const d = state.days[item.day];
+          if (!d) continue;
+          if (d.cycling && d.cycling.enabled && d.cycling.done) rides++;
+          if (d.run && d.run.enabled && d.run.done) {
+            runs++;
+            miles += parseFloat(d.run.distance) || 0;
+          }
+          if (d.completed) {
+            mask |= 1 << (item.day - 1);
+            const kcal = estimateDayTotalCalories(item, d);
+            if (kcal) calories += kcal;
+          }
+        }
+
+        const { completed, streak } = computeStatsFromMask(mask);
+        return {
+          name: (state.challenge.myName || 'Me').trim() || 'Me',
+          program: state.program,
+          points: pointsReport.totalPoints,
+          multiplier: getMultiplierForStreak(streak),
+          mask,
+          completed,
+          streak,
+          rides,
+          runs,
+          miles,
+          calories,
+        };
+      }
+
+      function encodeSyncCode() {
+        const stats = computeMyChallengeStats();
+        const todayLabel = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const payload = {
+          n: stats.name.slice(0, 20),
+          p: stats.points,
+          tr: stats.program,
+          mx: stats.multiplier,
+          b: stats.mask.toString(36),
+          r: stats.rides,
+          rn: stats.runs,
+          m: Number(stats.miles.toFixed(1)),
+          c: stats.calories,
+          t: todayLabel,
+        };
+        const json = JSON.stringify(payload);
+        const b64 = btoa(unescape(encodeURIComponent(json)));
+        return `CH30-${b64}`;
+      }
+
+      function decodeSyncCode(rawInput) {
+        if (!rawInput || typeof rawInput !== 'string') return null;
+        const match = rawInput.match(/CH30-([A-Za-z0-9+/=]+)/);
+        if (!match) return null;
+        try {
+          const json = decodeURIComponent(escape(atob(match[1])));
+          const data = JSON.parse(json);
+          if (!data || typeof data.b !== 'string') return null;
+          const mask = parseInt(data.b, 36);
+          if (isNaN(mask) || mask < 0) return null;
+          const base = computeStatsFromMask(mask);
+          const fallbackPoints = base.completed * 50;
+          return {
+            name: String(data.n || 'Brother').trim().slice(0, 20) || 'Brother',
+            points: typeof data.p === 'number' && data.p >= 0 ? Math.round(data.p) : fallbackPoints,
+            program: PROGRAMS[data.tr] ? data.tr : 'hybrid',
+            multiplier: typeof data.mx === 'number' && data.mx >= 1 ? data.mx : getMultiplierForStreak(base.streak),
+            mask,
+            rides: Math.max(0, parseInt(data.r, 10) || 0),
+            runs: Math.max(0, parseInt(data.rn, 10) || 0),
+            miles: Math.max(0, parseFloat(data.m) || 0),
+            calories: Math.max(0, parseInt(data.c, 10) || 0),
+            updatedAt: String(data.t || 'Recently').slice(0, 20),
+          };
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function buildWordleCheckIn() {
+        const stats = computeMyChallengeStats();
+        const pct = Math.round((stats.completed / 30) * 100);
+        const item = getSchedule()[state.selectedDay - 1];
+        const dayData = state.days[item.day];
+        const label = item.badgeOverride || SESSIONS[item.sessionKey].shortLabel;
+        const statusText = dayData && dayData.completed ? 'Completed' : 'In Progress';
+        const progName = PROGRAMS[state.program].name;
+
+        const gridRows = [];
+        for (let start = 1; start <= 30; start += 7) {
+          let row = '';
+          for (let d = start; d < start + 7 && d <= 30; d++) {
+            row += (stats.mask & (1 << (d - 1))) !== 0 ? '🟩' : '⬜';
+          }
+          gridRows.push(row);
+        }
+
+        const lines = [
+          `30-Day Challenge — ${stats.name} (${progName})`,
+          `Score: ${stats.points.toLocaleString()} pts (${stats.multiplier}x streak) · Day ${stats.completed}/30 (${pct}%)`,
+          `Today (Day ${item.day}): ${label} (${statusText})`,
+          '',
+          ...gridRows,
+          '',
+          `Streak: ${stats.streak}d · Rides: ${stats.rides} · Runs: ${stats.runs} (${stats.miles.toFixed(1)} mi)`,
+          `Sync: ${encodeSyncCode()}`,
+        ];
+        return lines.join('\n');
+      }
+
+      function updateHeaderChallengeBadge() {
+        const pill = document.getElementById('header-challenge-pill');
+        if (!pill) return;
+        const myStats = computeMyChallengeStats();
+        if (state.challenge && state.challenge.rival) {
+          const rPts = typeof state.challenge.rival.points === 'number'
+            ? state.challenge.rival.points
+            : computeStatsFromMask(state.challenge.rival.mask).completed * 50;
+          pill.textContent = `${myStats.points}–${rPts} pts`;
+        } else {
+          pill.textContent = `${myStats.points} pts`;
+        }
+      }
+
+      function renderMiniGrid(mask, filledClass) {
+        let cells = '';
+        for (let day = 1; day <= 30; day++) {
+          const done = (mask & (1 << (day - 1))) !== 0;
+          cells += `<span title="Day ${day}" class="w-full aspect-square rounded-[4px] ${done ? filledClass : 'bg-slate-200/80'}"></span>`;
+        }
+        return `<div class="grid grid-cols-10 gap-1 pt-1">${cells}</div>`;
+      }
+
+      function renderChallengeModal() {
+        const board = document.getElementById('challenge-scoreboard');
+        const banner = document.getElementById('challenge-banner');
+        const nameInp = document.getElementById('challenge-my-name');
+        const clearBtn = document.getElementById('btn-clear-rival');
+        if (!board || !banner) return;
+
+        const myStats = computeMyChallengeStats();
+        const rival = state.challenge.rival;
+        if (nameInp && document.activeElement !== nameInp) {
+          nameInp.value = state.challenge.myName || 'Me';
+        }
+
+        const myPct = Math.round((myStats.completed / 30) * 100);
+        const myProgName = PROGRAMS[myStats.program] ? PROGRAMS[myStats.program].shortName : 'Hybrid';
+        const myCardHtml = `
+          <div class="rounded-2xl border border-indigo-200 bg-indigo-50/30 p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-sm font-extrabold text-slate-900 truncate block">${escapeHtml(myStats.name)}</span>
+                <span class="text-[10px] font-semibold text-indigo-700">${escapeHtml(myProgName)}</span>
+              </div>
+              <span class="text-sm font-extrabold px-2.5 py-1 rounded-xl bg-indigo-600 text-white shadow-sm shrink-0">${myStats.points.toLocaleString()} pts</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full" style="width:${myPct}%"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center pt-1">
+              <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
+                <p class="text-[10px] text-slate-400 font-semibold uppercase">Days</p>
+                <p class="text-xs font-bold text-slate-900">${myStats.completed}/30</p>
+              </div>
+              <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
+                <p class="text-[10px] text-slate-400 font-semibold uppercase">Streak</p>
+                <p class="text-xs font-bold text-amber-600">${myStats.streak}d (${myStats.multiplier}x)</p>
+              </div>
+              <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
+                <p class="text-[10px] text-slate-400 font-semibold uppercase">Cardio</p>
+                <p class="text-xs font-bold text-sky-600">${myStats.rides}r · ${myStats.miles.toFixed(1)}m</p>
+              </div>
+            </div>
+            ${renderMiniGrid(myStats.mask, 'bg-indigo-500')}
+          </div>
+        `;
+
+        if (rival) {
+          const rBase = computeStatsFromMask(rival.mask);
+          const rPts = typeof rival.points === 'number' ? rival.points : rBase.completed * 50;
+          const rMult = rival.multiplier || getMultiplierForStreak(rBase.streak);
+          const rProgName = PROGRAMS[rival.program] ? PROGRAMS[rival.program].shortName : 'Hybrid';
+          const diff = myStats.points - rPts;
+          if (clearBtn) clearBtn.classList.remove('hidden');
+
+          if (diff > 0) {
+            banner.className = 'rounded-xl border px-4 py-2.5 text-xs font-bold flex items-center justify-between gap-2 bg-emerald-50 border-emerald-200 text-emerald-900';
+            banner.innerHTML = `<span>${escapeHtml(myStats.name)} leads by ${diff.toLocaleString()} pts!</span><span class="text-[11px] font-semibold opacity-75">Synced ${escapeHtml(rival.updatedAt)}</span>`;
+          } else if (diff < 0) {
+            const behind = Math.abs(diff);
+            banner.className = 'rounded-xl border px-4 py-2.5 text-xs font-bold flex items-center justify-between gap-2 bg-amber-50 border-amber-200 text-amber-900';
+            banner.innerHTML = `<span>${escapeHtml(rival.name)} leads by ${behind.toLocaleString()} pts — keep that streak rolling!</span><span class="text-[11px] font-semibold opacity-75">Synced ${escapeHtml(rival.updatedAt)}</span>`;
+          } else {
+            banner.className = 'rounded-xl border px-4 py-2.5 text-xs font-bold flex items-center justify-between gap-2 bg-indigo-50 border-indigo-200 text-indigo-900';
+            banner.innerHTML = `<span>All tied up at ${myStats.points.toLocaleString()} pts!</span><span class="text-[11px] font-semibold opacity-75">Synced ${escapeHtml(rival.updatedAt)}</span>`;
+          }
+
+          const rivalPct = Math.round((rBase.completed / 30) * 100);
+          board.innerHTML =
+            myCardHtml +
+            `
+            <div class="rounded-2xl border border-amber-200 bg-amber-50/30 p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-sm font-extrabold text-slate-900 truncate block">${escapeHtml(rival.name)}</span>
+                  <span class="text-[10px] font-semibold text-amber-700">${escapeHtml(rProgName)}</span>
+                </div>
+                <span class="text-sm font-extrabold px-2.5 py-1 rounded-xl bg-amber-500 text-white shadow-sm shrink-0">${rPts.toLocaleString()} pts</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-500 rounded-full" style="width:${rivalPct}%"></div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-center pt-1">
+                <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
+                  <p class="text-[10px] text-slate-400 font-semibold uppercase">Days</p>
+                  <p class="text-xs font-bold text-slate-900">${rBase.completed}/30</p>
+                </div>
+                <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
+                  <p class="text-[10px] text-slate-400 font-semibold uppercase">Streak</p>
+                  <p class="text-xs font-bold text-amber-600">${rBase.streak}d (${rMult}x)</p>
+                </div>
+                <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
+                  <p class="text-[10px] text-slate-400 font-semibold uppercase">Cardio</p>
+                  <p class="text-xs font-bold text-sky-600">${rival.rides}r · ${Number(rival.miles).toFixed(1)}m</p>
+                </div>
+              </div>
+              ${renderMiniGrid(rival.mask, 'bg-amber-500')}
+            </div>
+          `;
+        } else {
+          if (clearBtn) clearBtn.classList.add('hidden');
+          banner.className = 'rounded-xl border px-4 py-2.5 text-xs font-semibold bg-slate-50 border-slate-200 text-slate-600';
+          banner.textContent = 'Copy your Daily Check-In and text it to your brother. Paste his reply below to start the head-to-head board!';
+          board.innerHTML =
+            myCardHtml +
+            `
+            <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-5 flex flex-col items-center justify-center text-center gap-2">
+              <div class="w-10 h-10 rounded-full bg-slate-200/70 text-slate-500 flex items-center justify-center text-base font-bold">VS</div>
+              <p class="text-xs font-bold text-slate-700">Waiting for Brother's Sync Code</p>
+              <p class="text-[11px] text-slate-500">He can pick any training track (Hybrid, Bodyweight, Lifting, or Free) and compete on points.</p>
+            </div>
+          `;
+        }
+      }
+
+      // =========================================================================
+      // 10. INITIALIZATION
+      // =========================================================================
+      let resetConfirmArmed = false;
+
+      function init() {
+        // Hydrate Profile inputs
+        document.getElementById('profile-weight').value = state.profile.weight || '';
+        document.getElementById('profile-unit').value = state.profile.unit || 'lbs';
+        document.getElementById('profile-age').value = state.profile.age || '';
+        document.getElementById('profile-gender').value = state.profile.gender || 'unspecified';
+
+        // Timer listeners
+        document.querySelectorAll('.timer-preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setTimerPreset(parseInt(btn.getAttribute('data-timer-preset'), 10), false);
+          });
+        });
+        document.getElementById('btn-timer-toggle').addEventListener('click', toggleTimer);
+        document.getElementById('btn-timer-reset').addEventListener('click', () => setTimerPreset(timerTotalSec, false));
+
+        // Program Picker Pills
+        document.querySelectorAll('.program-pill-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pid = btn.getAttribute('data-program-id');
+            if (!PROGRAMS[pid] || pid === state.program) return;
+            state.program = pid;
+            saveState();
+            updateDashboard();
+            renderCalendar();
+            renderDetailPanel();
+            showToast(`Switched to ${PROGRAMS[pid].name}`);
+          });
+        });
+
+        // Collapsible Calendar
+        document.getElementById('btn-toggle-calendar').addEventListener('click', () => {
+          const calPanel = document.getElementById('calendar-panel');
+          const chevron = document.getElementById('calendar-chevron');
+          calPanel.classList.toggle('hidden');
+          chevron.classList.toggle('rotate-180');
+          updateCalendarSummaryBar();
+        });
+        document.getElementById('btn-quick-prev-day').addEventListener('click', () => selectDay(state.selectedDay - 1));
+        document.getElementById('btn-quick-next-day').addEventListener('click', () => selectDay(state.selectedDay + 1));
+
+        // Mobile Bottom Bar Listeners
+        const mobPrev = document.getElementById('mob-btn-prev');
+        if (mobPrev) mobPrev.addEventListener('click', () => selectDay(state.selectedDay - 1));
+        const mobNext = document.getElementById('mob-btn-next');
+        if (mobNext) mobNext.addEventListener('click', () => selectDay(state.selectedDay + 1));
+        const mobTimer = document.getElementById('mob-btn-timer');
+        if (mobTimer) {
+          mobTimer.addEventListener('click', () => {
+            toggleTimer();
+            updateTimerDisplay();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+        const mobShare = document.getElementById('mob-btn-share');
+        if (mobShare) {
+          mobShare.addEventListener('click', () => {
+            copyToClipboard(buildWordleCheckIn(), 'Daily check-in & sync code copied!');
+          });
+        }
+
+        // Touch Swipe Left/Right on Detail Panel to Switch Days
+        const detailPanelEl = document.getElementById('detail-panel');
+        if (detailPanelEl) {
+          let touchStartX = 0;
+          let touchStartY = 0;
+          detailPanelEl.addEventListener('touchstart', (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          }, { passive: true });
+
+          detailPanelEl.addEventListener('touchend', (e) => {
+            if (!e.changedTouches || e.changedTouches.length !== 1) return;
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+              if (dx < 0 && state.selectedDay < 30) {
+                selectDay(state.selectedDay + 1);
+              } else if (dx > 0 && state.selectedDay > 1) {
+                selectDay(state.selectedDay - 1);
+              }
+            }
+          }, { passive: true });
+        }
+
+        // Collapsible Profile Panel
+        document.getElementById('btn-toggle-profile').addEventListener('click', () => {
+          document.getElementById('profile-panel').classList.toggle('hidden');
+          document.getElementById('profile-chevron').classList.toggle('rotate-180');
+        });
+        document.getElementById('btn-save-profile').addEventListener('click', () => {
+          state.profile.weight = document.getElementById('profile-weight').value.trim();
+          state.profile.unit = document.getElementById('profile-unit').value;
+          state.profile.age = document.getElementById('profile-age').value.trim();
+          state.profile.gender = document.getElementById('profile-gender').value;
+          saveState();
+          updateDashboard();
+          renderDetailPanel();
+          showToast('Profile saved — calorie estimates updated!');
+        });
+
+        // Header Share Check-In
+        document.getElementById('btn-share-checkin').addEventListener('click', () => {
+          copyToClipboard(buildWordleCheckIn(), 'Daily check-in & sync code copied!');
+        });
+
+        // Brother Challenge Modal
+        const challengeModal = document.getElementById('challenge-modal');
+        document.getElementById('btn-open-challenge').addEventListener('click', () => {
+          renderChallengeModal();
+          challengeModal.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-challenge').addEventListener('click', () => {
+          challengeModal.classList.add('hidden');
+        });
+        challengeModal.addEventListener('click', (e) => {
+          if (e.target === challengeModal) challengeModal.classList.add('hidden');
+        });
+        document.getElementById('challenge-my-name').addEventListener('input', (e) => {
+          state.challenge.myName = e.target.value.slice(0, 20);
+          saveState();
+          renderChallengeModal();
+        });
+        document.getElementById('btn-copy-wordle-modal').addEventListener('click', () => {
+          copyToClipboard(buildWordleCheckIn(), 'Daily check-in & sync code copied!');
+        });
+        document.getElementById('btn-copy-sync-code').addEventListener('click', () => {
+          copyToClipboard(encodeSyncCode(), 'Sync code copied!');
+        });
+        document.getElementById('btn-import-sync').addEventListener('click', () => {
+          const inp = document.getElementById('challenge-paste-input');
+          const parsed = decodeSyncCode(inp.value);
+          if (!parsed) {
+            showToast('No valid CH30-... sync code found.');
+            return;
+          }
+          state.challenge.rival = parsed;
+          saveState();
+          inp.value = '';
+          renderChallengeModal();
+          updateHeaderChallengeBadge();
+          showToast(`Synced ${parsed.name} (${parsed.points} pts)!`);
+        });
+        document.getElementById('btn-clear-rival').addEventListener('click', () => {
+          state.challenge.rival = null;
+          saveState();
+          renderChallengeModal();
+          updateHeaderChallengeBadge();
+          showToast('Rival cleared.');
+        });
+
+        // History Modal
+        const historyModal = document.getElementById('history-modal');
+        document.getElementById('btn-open-history').addEventListener('click', () => {
+          resetConfirmArmed = false;
+          const resetBtn = document.getElementById('btn-reset-all');
+          if (resetBtn) resetBtn.textContent = 'Reset All Data';
+          renderHistoryModal();
+          historyModal.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-history').addEventListener('click', () => {
+          historyModal.classList.add('hidden');
+        });
+        historyModal.addEventListener('click', (e) => {
+          if (e.target === historyModal) historyModal.classList.add('hidden');
+        });
+        document.getElementById('btn-copy-summary').addEventListener('click', () => {
+          copyToClipboard(buildTextSummary(), 'Workout summary copied!');
+        });
+        document.getElementById('btn-download-csv').addEventListener('click', downloadCsv);
+        document.getElementById('btn-reset-all').addEventListener('click', (e) => {
+          if (!resetConfirmArmed) {
+            resetConfirmArmed = true;
+            e.target.textContent = 'Click again to confirm reset';
+            return;
+          }
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          saveState();
+          resetConfirmArmed = false;
+          e.target.textContent = 'Reset All Data';
+          historyModal.classList.add('hidden');
+          updateDashboard();
+          renderCalendar();
+          renderDetailPanel();
+          showToast('All workout data reset.');
+        });
+
+        // Initial render
+        updateTimerDisplay();
+        updateDashboard();
+        renderCalendar();
+        renderDetailPanel();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
