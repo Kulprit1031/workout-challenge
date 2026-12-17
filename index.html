@@ -147,8 +147,11 @@
 
       <!-- Rest & Hold Timer Card -->
       <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col justify-between gap-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Rest &amp; Hold Timer</span>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Rest &amp; Hold Timer</span>
+            <button id="btn-timer-sound" type="button" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100 transition" title="Alarm sound &amp; vibration enabled">🔔 On</button>
+          </div>
           <div class="flex items-center gap-1">
             <button type="button" data-timer-preset="30" class="timer-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">30s</button>
             <button type="button" data-timer-preset="45" class="timer-preset-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">45s</button>
@@ -920,6 +923,7 @@
       const DEFAULT_STATE = {
         selectedDay: 1,
         program: 'hybrid',
+        timerSound: true,
         profile: {
           weight: '',
           unit: 'lbs',
@@ -947,6 +951,7 @@
           return {
             selectedDay: parsed.selectedDay >= 1 && parsed.selectedDay <= 30 ? parsed.selectedDay : 1,
             program: PROGRAMS[parsed.program] ? parsed.program : 'hybrid',
+            timerSound: parsed.timerSound !== false,
             profile: Object.assign({}, DEFAULT_STATE.profile, parsed.profile || {}),
             challenge: Object.assign({}, DEFAULT_STATE.challenge, parsed.challenge || {}),
             days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {},
@@ -1059,8 +1064,116 @@
       }
 
       // =========================================================================
-      // 3. POINTS & CONSISTENCY STREAK MULTIPLIER ENGINE
+      // 3. UTILITIES, TOAST & CLIPBOARD
       // =========================================================================
+      let toastTimeout = null;
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const inner = document.getElementById('toast-inner');
+        if (!toast || !inner) return;
+        inner.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast(successMsg || 'Copied to clipboard!');
+            return true;
+          }
+        } catch (err) {
+          // Ignore execCommand error
+        }
+        showToast('Could not copy automatically.');
+        return false;
+      }
+
+      // =========================================================================
+      // 4. POINTS ENGINE, PACE & CALORIE ESTIMATOR
+      // =========================================================================
+      function getWeightKg() {
+        const raw = parseFloat(state.profile && state.profile.weight);
+        if (!raw || raw <= 0) return null;
+        return state.profile.unit === 'kg' ? raw : raw * 0.45359237;
+      }
+
+      function estimateCalories(met, minutes) {
+        const kg = getWeightKg();
+        const mins = parseFloat(minutes);
+        if (!kg || !mins || mins <= 0) return 0;
+        let kcal = ((met * 3.5 * kg) / 200) * mins;
+        if (state.profile && state.profile.gender === 'female') {
+          kcal *= 0.92;
+        }
+        return Math.round(kcal);
+      }
+
+      function estimateDayTotalCalories(item, d) {
+        if (!getWeightKg() || !d) return 0;
+        const session = SESSIONS[item.sessionKey];
+        let total = 0;
+
+        if (!session.isFree) {
+          total += estimateCalories(session.met, d.duration || session.defaultDuration);
+        }
+        if (Array.isArray(d.customExercises)) {
+          for (const cx of d.customExercises) {
+            if (!cx.done) continue;
+            if (cx.category === 'cardio') {
+              total += estimateCalories(6.5, parseInt(cx.minutes, 10) || 20);
+            } else {
+              total += estimateCalories(5.0, 8);
+            }
+          }
+        }
+        if (d.cycling && d.cycling.enabled && d.cycling.done) {
+          const info = CYCLING_INTENSITIES[d.cycling.intensity] || CYCLING_INTENSITIES.zone2;
+          total += estimateCalories(info.met, d.cycling.duration);
+        }
+        if (d.run && d.run.enabled && d.run.done) {
+          const info = RUN_INTENSITIES[d.run.intensity] || RUN_INTENSITIES.easy;
+          total += estimateCalories(info.met, d.run.duration);
+        }
+        return Math.round(total);
+      }
+
+      function formatPace(distance, duration) {
+        const dist = parseFloat(distance);
+        const dur = parseFloat(duration);
+        if (!dist || dist <= 0 || !dur || dur <= 0) return '—';
+        const secPerMile = Math.round((dur * 60) / dist);
+        const mins = Math.floor(secPerMile / 60);
+        const secs = secPerMile % 60;
+        return `${mins}:${secs < 10 ? '0' : ''}${secs} /mi`;
+      }
+
       function getMultiplierForStreak(streak) {
         if (streak >= 14) return 2.0;
         if (streak >= 7) return 1.5;
@@ -1071,35 +1184,35 @@
       function calculateAllPoints() {
         const schedule = getSchedule();
         const byDay = {};
-        let runningStreak = 0;
         let totalPoints = 0;
-        let latestActiveStreak = 0;
+        let runningStreak = 0;
 
         for (const item of schedule) {
           const session = SESSIONS[item.sessionKey];
           const d = state.days[item.day];
-          const isCompleted = !!(d && d.completed);
+          const isCompleted = Boolean(d && d.completed);
 
           if (isCompleted) {
             runningStreak++;
-            latestActiveStreak = runningStreak;
           } else {
             runningStreak = 0;
           }
 
-          let rawBonus = 0;
-          let activeExtras = false;
+          const multiplier = isCompleted ? getMultiplierForStreak(runningStreak) : 1.0;
+          const basePts = isCompleted ? (session.isYoga ? 30 : 50) : 0;
 
+          let rawBonus = 0;
           if (d) {
-            for (const ex of session.exercises) {
-              if (d.exercises && d.exercises[ex.id] && d.exercises[ex.id].done) {
-                rawBonus += session.isYoga ? 5 : 10;
+            if (d.exercises) {
+              for (const ex of session.exercises) {
+                if (d.exercises[ex.id] && d.exercises[ex.id].done) {
+                  rawBonus += session.isYoga ? 5 : 10;
+                }
               }
             }
             if (Array.isArray(d.customExercises)) {
               for (const cx of d.customExercises) {
                 if (!cx.done) continue;
-                activeExtras = true;
                 if (cx.category === 'cardio') {
                   rawBonus += Math.max(5, parseInt(cx.minutes, 10) || 0);
                 } else {
@@ -1108,161 +1221,153 @@
               }
             }
             if (d.cycling && d.cycling.enabled && d.cycling.done) {
-              activeExtras = true;
               rawBonus += Math.max(0, parseInt(d.cycling.duration, 10) || 0);
             }
             if (d.run && d.run.enabled && d.run.done) {
-              activeExtras = true;
               rawBonus += Math.max(0, parseInt(d.run.duration, 10) || 0);
             }
           }
 
           const cappedBonus = Math.min(60, rawBonus);
-          const basePts = isCompleted ? (session.isYoga && !activeExtras ? 30 : 50) : 0;
-          const multiplier = isCompleted ? getMultiplierForStreak(runningStreak) : 1.0;
           const dayPoints = Math.round((basePts + cappedBonus) * multiplier);
+          totalPoints += dayPoints;
 
           byDay[item.day] = {
             basePts,
             cappedBonus,
-            rawBonus,
             multiplier,
-            streakOnDay: runningStreak,
             dayPoints,
           };
-          totalPoints += dayPoints;
         }
 
-        return {
-          byDay,
-          totalPoints,
-          currentMultiplier: getMultiplierForStreak(latestActiveStreak),
-        };
+        return { totalPoints, byDay };
       }
 
       // =========================================================================
-      // 4. UTILITY, CALORIE & PACE HELPERS
-      // =========================================================================
-      function escapeHtml(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function getWeightKg() {
-        const w = parseFloat(state.profile.weight);
-        if (!w || w <= 0) return null;
-        return state.profile.unit === 'kg' ? w : w * 0.453592;
-      }
-
-      function estimateCalories(met, minutes) {
-        const kg = getWeightKg();
-        if (!kg || !minutes || minutes <= 0) return null;
-        let factor = 1.0;
-        const age = parseInt(state.profile.age, 10);
-        if (age && age > 30) {
-          factor *= Math.max(0.85, 1 - (age - 30) * 0.002);
-        }
-        if (state.profile.gender === 'female') factor *= 0.94;
-        return Math.round(((met * 3.5 * kg) / 200) * minutes * factor);
-      }
-
-      function estimateDayTotalCalories(item, dayData) {
-        if (!getWeightKg()) return null;
-        const session = SESSIONS[item.sessionKey];
-        let total = session.isFree ? 0 : (estimateCalories(session.met, dayData.duration || session.defaultDuration) || 0);
-        if (Array.isArray(dayData.customExercises)) {
-          for (const cx of dayData.customExercises) {
-            if (!cx.done) continue;
-            if (cx.category === 'cardio') {
-              total += estimateCalories(7.0, parseInt(cx.minutes, 10) || 20) || 0;
-            } else {
-              total += estimateCalories(5.0, 10) || 0;
-            }
-          }
-        }
-        if (dayData.cycling && dayData.cycling.enabled) {
-          const cInfo = CYCLING_INTENSITIES[dayData.cycling.intensity] || CYCLING_INTENSITIES.zone2;
-          total += estimateCalories(cInfo.met, dayData.cycling.duration || 0) || 0;
-        }
-        if (dayData.run && dayData.run.enabled) {
-          const rInfo = RUN_INTENSITIES[dayData.run.intensity] || RUN_INTENSITIES.easy;
-          total += estimateCalories(rInfo.met, dayData.run.duration || 0) || 0;
-        }
-        return total;
-      }
-
-      function formatPace(distanceMi, durationMin) {
-        const dist = parseFloat(distanceMi);
-        const dur = parseFloat(durationMin);
-        if (!dist || dist <= 0 || !dur || dur <= 0) return '—';
-        const paceMin = dur / dist;
-        const mins = Math.floor(paceMin);
-        let secs = Math.round((paceMin - mins) * 60);
-        if (secs === 60) return `${mins + 1}:00 /mi`;
-        return `${mins}:${secs < 10 ? '0' : ''}${secs} /mi`;
-      }
-
-      let toastTimer = null;
-      function showToast(msg) {
-        const toast = document.getElementById('toast');
-        const inner = document.getElementById('toast-inner');
-        if (!toast || !inner) return;
-        inner.textContent = msg;
-        toast.classList.remove('opacity-0', 'translate-y-2');
-        toast.classList.add('opacity-100', 'translate-y-0');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.add('opacity-0', 'translate-y-2');
-          toast.classList.remove('opacity-100', 'translate-y-0');
-        }, 2400);
-      }
-
-      function copyToClipboard(text, successMsg) {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.left = '-9999px';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showToast(successMsg || 'Copied to clipboard!');
-        } catch (err) {
-          showToast('Could not copy automatically.');
-        }
-      }
-
-      // =========================================================================
-      // 5. REST & HOLD TIMER
+      // 5. REST & HOLD TIMER (AUDIBLE ALARM, VIBRATION & AUTO-JUMP BACK)
       // =========================================================================
       let timerTotalSec = 60;
       let timerRemainSec = 60;
       let timerInterval = null;
+      let timerReturnExId = null;
+      let timerReturnScrollY = null;
+      let audioCtx = null;
 
-      function playBeep() {
+      function unlockAudio() {
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
-          const ctx = new AudioCtx();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(880, ctx.currentTime);
-          gain.gain.setValueAtTime(0.12, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          if (!audioCtx) {
+            audioCtx = new AudioCtx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          // Play a tiny silent buffer inside the user gesture to unlock audio on iOS Safari
+          const buffer = audioCtx.createBuffer(1, 1, 22050);
+          const source = audioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(audioCtx.destination);
+          source.start(0);
+        } catch (err) {
+          // Ignore audio unlock errors
+        }
+      }
+
+      function playTone(freq, startOffset, duration, volume) {
+        if (!audioCtx) return;
+        try {
+          const now = audioCtx.currentTime + startOffset;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
           osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.35);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (err) {
+          // Ignore tone errors
+        }
+      }
+
+      function playAlarm() {
+        if (!state.timerSound) return;
+        // Haptic vibration pattern (supported on Android & compatible devices)
+        try {
+          if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate([220, 100, 220, 100, 380]);
+          }
+        } catch (err) {
+          // Ignore vibration errors
+        }
+        // Clear 2-part audible chime
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!audioCtx) audioCtx = new AudioCtx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          playTone(880, 0.0, 0.18, 0.35);
+          playTone(1174.66, 0.2, 0.2, 0.38);
+          playTone(880, 0.48, 0.18, 0.35);
+          playTone(1174.66, 0.68, 0.28, 0.4);
         } catch (err) {
           // Ignore audio errors
         }
+      }
+
+      function playShortChirp() {
+        try {
+          if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(40);
+          }
+        } catch (err) {
+          // Ignore vibration errors
+        }
+        playTone(1046.5, 0, 0.12, 0.2);
+      }
+
+      function updateTimerSoundUI() {
+        const btn = document.getElementById('btn-timer-sound');
+        if (!btn) return;
+        if (state.timerSound) {
+          btn.textContent = '🔔 On';
+          btn.className = 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 hover:bg-emerald-100 transition';
+          btn.title = 'Alarm sound & vibration enabled (click to mute)';
+        } else {
+          btn.textContent = '🔇 Muted';
+          btn.className = 'px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200/80 hover:bg-slate-200 transition';
+          btn.title = 'Alarm muted (click to enable sound & vibration)';
+        }
+      }
+
+      function jumpBackToWorkout() {
+        const exId = timerReturnExId;
+        const savedY = timerReturnScrollY;
+        timerReturnExId = null;
+        timerReturnScrollY = null;
+
+        if (!exId && savedY === null) return;
+
+        setTimeout(() => {
+          if (exId) {
+            const card = document.getElementById(`ex-card-${exId}`);
+            if (card) {
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              card.classList.add('ring-2', 'ring-indigo-500', 'ring-offset-2');
+              setTimeout(() => {
+                card.classList.remove('ring-2', 'ring-indigo-500', 'ring-offset-2');
+              }, 2200);
+              return;
+            }
+          }
+          if (typeof savedY === 'number' && savedY > 0) {
+            window.scrollTo({ top: savedY, behavior: 'smooth' });
+          }
+        }, 450);
       }
 
       function updateTimerDisplay() {
@@ -1278,11 +1383,21 @@
         }
       }
 
-      function setTimerPreset(seconds, autoStart) {
+      function setTimerPreset(seconds, autoStart, returnMeta) {
+        unlockAudio();
         clearInterval(timerInterval);
         timerInterval = null;
         timerTotalSec = seconds;
         timerRemainSec = seconds;
+
+        if (returnMeta) {
+          timerReturnExId = returnMeta.exId || null;
+          timerReturnScrollY = typeof returnMeta.scrollY === 'number' ? returnMeta.scrollY : null;
+        } else {
+          timerReturnExId = null;
+          timerReturnScrollY = null;
+        }
+
         updateTimerDisplay();
 
         const toggleBtn = document.getElementById('btn-timer-toggle');
@@ -1303,6 +1418,7 @@
       }
 
       function toggleTimer() {
+        unlockAudio();
         const toggleBtn = document.getElementById('btn-timer-toggle');
         if (timerInterval) {
           clearInterval(timerInterval);
@@ -1322,8 +1438,9 @@
             timerInterval = null;
             if (toggleBtn) toggleBtn.textContent = 'Start';
             updateTimerDisplay();
-            playBeep();
-            showToast('Timer done!');
+            playAlarm();
+            showToast('Rest complete — back to your set!');
+            jumpBackToWorkout();
           }
         }, 1000);
       }
@@ -1589,7 +1706,7 @@
           for (const ex of session.exercises) {
             const ed = d.exercises[ex.id];
             html += `
-              <div class="rounded-2xl border ${ed.done ? 'border-emerald-200 bg-emerald-50/25' : 'border-slate-200/80 bg-white'} p-4 space-y-3 transition">
+              <div id="ex-card-${ex.id}" class="scroll-mt-24 rounded-2xl border ${ed.done ? 'border-emerald-200 bg-emerald-50/25' : 'border-slate-200/80 bg-white'} p-4 space-y-3 transition">
                 <div class="flex items-start justify-between gap-3">
                   <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0 py-0.5">
                     <input type="checkbox" data-ex-done="${ex.id}" ${ed.done ? 'checked' : ''} class="mt-0.5 w-5 h-5 rounded text-emerald-600 border-slate-300 focus:ring-emerald-500 shrink-0" />
@@ -1601,7 +1718,7 @@
                       <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHtml(ex.cue)}</p>
                     </div>
                   </label>
-                  <button type="button" data-quick-timer="${ex.restSec}" class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition" title="Start ${ex.restSec}s timer">
+                  <button type="button" data-quick-timer="${ex.restSec}" data-ex-id="${ex.id}" class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition" title="Start ${ex.restSec}s timer">
                     ⏱ ${ex.restSec}s
                   </button>
                 </div>
@@ -1856,7 +1973,8 @@
         document.querySelectorAll('[data-quick-timer]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const sec = parseInt(btn.getAttribute('data-quick-timer'), 10) || 60;
-            setTimerPreset(sec, true);
+            const exId = btn.getAttribute('data-ex-id') || null;
+            setTimerPreset(sec, true, { exId, scrollY: window.scrollY });
             window.scrollTo({ top: 0, behavior: 'smooth' });
           });
         });
@@ -2305,6 +2423,7 @@
           state = {
             selectedDay: incoming.selectedDay >= 1 && incoming.selectedDay <= 30 ? incoming.selectedDay : 1,
             program: PROGRAMS[incoming.program] ? incoming.program : 'hybrid',
+            timerSound: incoming.timerSound !== false,
             profile: Object.assign({}, DEFAULT_STATE.profile, incoming.profile || {}),
             challenge: Object.assign({}, DEFAULT_STATE.challenge, incoming.challenge || {}),
             days: incoming.days,
@@ -2667,16 +2786,7 @@
         document.getElementById('profile-age').value = state.profile.age || '';
         document.getElementById('profile-gender').value = state.profile.gender || 'unspecified';
 
-        // Timer listeners
-        document.querySelectorAll('.timer-preset-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            setTimerPreset(parseInt(btn.getAttribute('data-timer-preset'), 10), false);
-          });
-        });
-        document.getElementById('btn-timer-toggle').addEventListener('click', toggleTimer);
-        document.getElementById('btn-timer-reset').addEventListener('click', () => setTimerPreset(timerTotalSec, false));
-
-        // Program Picker Pills
+        // Program Picker pills
         document.querySelectorAll('.program-pill-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const pid = btn.getAttribute('data-program-id');
@@ -2690,34 +2800,61 @@
           });
         });
 
-        // Collapsible Calendar
+        // Collapsible 30-Day Calendar & Quick Day Nav
         document.getElementById('btn-toggle-calendar').addEventListener('click', () => {
-          const calPanel = document.getElementById('calendar-panel');
-          const chevron = document.getElementById('calendar-chevron');
-          calPanel.classList.toggle('hidden');
-          chevron.classList.toggle('rotate-180');
+          document.getElementById('calendar-panel').classList.toggle('hidden');
+          document.getElementById('calendar-chevron').classList.toggle('rotate-180');
           updateCalendarSummaryBar();
         });
         document.getElementById('btn-quick-prev-day').addEventListener('click', () => selectDay(state.selectedDay - 1));
         document.getElementById('btn-quick-next-day').addEventListener('click', () => selectDay(state.selectedDay + 1));
 
-        // Mobile Bottom Bar Listeners
+        // Mobile Bottom Bar Prev/Next/Share
         const mobPrev = document.getElementById('mob-btn-prev');
         if (mobPrev) mobPrev.addEventListener('click', () => selectDay(state.selectedDay - 1));
         const mobNext = document.getElementById('mob-btn-next');
         if (mobNext) mobNext.addEventListener('click', () => selectDay(state.selectedDay + 1));
-        const mobTimer = document.getElementById('mob-btn-timer');
-        if (mobTimer) {
-          mobTimer.addEventListener('click', () => {
-            toggleTimer();
-            updateTimerDisplay();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          });
-        }
         const mobShare = document.getElementById('mob-btn-share');
         if (mobShare) {
           mobShare.addEventListener('click', () => {
-            copyToClipboard(buildWordleCheckIn(), 'Daily check-in & sync code copied!');
+            copyToClipboard(buildWordleCheckIn(), 'Daily check-in & sync link copied!');
+          });
+        }
+
+        // Timer listeners
+        document.querySelectorAll('.timer-preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setTimerPreset(parseInt(btn.getAttribute('data-timer-preset'), 10), false);
+          });
+        });
+        document.getElementById('btn-timer-toggle').addEventListener('click', toggleTimer);
+        document.getElementById('btn-timer-reset').addEventListener('click', () => setTimerPreset(timerTotalSec, false));
+        const soundBtn = document.getElementById('btn-timer-sound');
+        if (soundBtn) {
+          soundBtn.addEventListener('click', () => {
+            unlockAudio();
+            state.timerSound = !state.timerSound;
+            saveState();
+            updateTimerSoundUI();
+            if (state.timerSound) {
+              playShortChirp();
+              showToast('Timer alarm & vibration enabled');
+            } else {
+              showToast('Timer alarm muted');
+            }
+          });
+        }
+        const mobTimer = document.getElementById('mob-btn-timer');
+        if (mobTimer) {
+          mobTimer.addEventListener('click', () => {
+            unlockAudio();
+            if (!timerInterval) {
+              timerReturnExId = null;
+              timerReturnScrollY = window.scrollY;
+            }
+            toggleTimer();
+            updateTimerDisplay();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
           });
         }
 
@@ -2893,6 +3030,7 @@
         });
 
         // Initial render
+        updateTimerSoundUI();
         updateTimerDisplay();
         updateDashboard();
         renderCalendar();
