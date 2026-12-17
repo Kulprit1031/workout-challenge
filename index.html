@@ -283,6 +283,38 @@
 
       <div id="history-list" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
 
+      <!-- Backup & Device Transfer Section -->
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-indigo-50/40 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-slate-800">Backup &amp; Transfer Between Devices</p>
+            <p class="text-[11px] text-slate-500">Save your full log (weights, notes, rides, runs &amp; rival) or move it to another device</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-download-backup" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-indigo-700 bg-white hover:bg-indigo-50 border border-indigo-200 transition">
+              Download Backup
+            </button>
+            <button id="btn-upload-backup" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 transition">
+              Restore File
+            </button>
+            <button id="btn-copy-backup-text" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+              Copy Backup
+            </button>
+            <button id="btn-toggle-paste-backup" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 transition">
+              Paste Restore
+            </button>
+            <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+
+        <div id="paste-backup-box" class="hidden flex flex-col sm:flex-row gap-2 pt-1">
+          <textarea id="paste-backup-input" rows="2" placeholder="Paste your copied backup text here..." class="flex-1 px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"></textarea>
+          <button id="btn-apply-paste-backup" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition shrink-0">
+            Restore Data
+          </button>
+        </div>
+      </div>
+
       <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <button id="btn-copy-summary" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
@@ -2234,6 +2266,66 @@
         showToast('CSV downloaded!');
       }
 
+      function buildBackupPayload() {
+        return JSON.stringify(
+          {
+            app: '30-day-workout-tracker',
+            version: 4,
+            exportedAt: new Date().toISOString(),
+            state: state,
+          },
+          null,
+          2
+        );
+      }
+
+      function downloadBackupJson() {
+        const payload = buildBackupPayload();
+        const blob = new Blob([payload], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `30-day-workout-backup-${dateStamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup file downloaded!');
+      }
+
+      function applyImportedBackup(rawText) {
+        try {
+          const parsed = JSON.parse(rawText);
+          const incoming = parsed && parsed.state && typeof parsed.state === 'object' ? parsed.state : parsed;
+          if (!incoming || typeof incoming !== 'object' || !incoming.days || typeof incoming.days !== 'object') {
+            showToast('Invalid backup file or text.');
+            return false;
+          }
+          state = {
+            selectedDay: incoming.selectedDay >= 1 && incoming.selectedDay <= 30 ? incoming.selectedDay : 1,
+            program: PROGRAMS[incoming.program] ? incoming.program : 'hybrid',
+            profile: Object.assign({}, DEFAULT_STATE.profile, incoming.profile || {}),
+            challenge: Object.assign({}, DEFAULT_STATE.challenge, incoming.challenge || {}),
+            days: incoming.days,
+          };
+          saveState();
+          document.getElementById('profile-weight').value = state.profile.weight || '';
+          document.getElementById('profile-unit').value = state.profile.unit || 'lbs';
+          document.getElementById('profile-age').value = state.profile.age || '';
+          document.getElementById('profile-gender').value = state.profile.gender || 'unspecified';
+          updateDashboard();
+          renderCalendar();
+          renderDetailPanel();
+          renderHistoryModal();
+          showToast('Workout backup restored!');
+          return true;
+        } catch (err) {
+          showToast('Could not read backup — check the file or text.');
+          return false;
+        }
+      }
+
       // =========================================================================
       // 9. BROTHER CHALLENGE BOARD & SYNC CODES
       // =========================================================================
@@ -2742,6 +2834,47 @@
           copyToClipboard(buildTextSummary(), 'Workout summary copied!');
         });
         document.getElementById('btn-download-csv').addEventListener('click', downloadCsv);
+
+        // Backup & Restore listeners
+        document.getElementById('btn-download-backup').addEventListener('click', downloadBackupJson);
+        document.getElementById('btn-copy-backup-text').addEventListener('click', () => {
+          copyToClipboard(buildBackupPayload(), 'Full backup copied! Paste on another device to restore.');
+        });
+        const backupFileInput = document.getElementById('backup-file-input');
+        document.getElementById('btn-upload-backup').addEventListener('click', () => {
+          if (backupFileInput) {
+            backupFileInput.value = '';
+            backupFileInput.click();
+          }
+        });
+        if (backupFileInput) {
+          backupFileInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              applyImportedBackup(String(ev.target.result || ''));
+            };
+            reader.onerror = () => showToast('Could not read the selected file.');
+            reader.readAsText(file);
+          });
+        }
+        const pasteBackupBox = document.getElementById('paste-backup-box');
+        document.getElementById('btn-toggle-paste-backup').addEventListener('click', () => {
+          if (pasteBackupBox) pasteBackupBox.classList.toggle('hidden');
+        });
+        document.getElementById('btn-apply-paste-backup').addEventListener('click', () => {
+          const ta = document.getElementById('paste-backup-input');
+          if (!ta || !ta.value.trim()) {
+            showToast('Paste your backup text first.');
+            return;
+          }
+          if (applyImportedBackup(ta.value.trim())) {
+            ta.value = '';
+            if (pasteBackupBox) pasteBackupBox.classList.add('hidden');
+          }
+        });
+
         document.getElementById('btn-reset-all').addEventListener('click', (e) => {
           if (!resetConfirmArmed) {
             resetConfirmArmed = true;
