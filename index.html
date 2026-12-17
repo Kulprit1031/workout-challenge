@@ -60,7 +60,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">30-Day Workout &amp; Challenge</h1>
-          <p class="text-[11px] text-slate-500 hidden sm:block truncate">Multi-Program Points Tracker · Streak Multipliers · Brother Challenge</p>
+          <p class="text-[11px] text-slate-500 hidden sm:block truncate">Multi-Program Points Tracker · Streak Multipliers · Group Challenge</p>
         </div>
       </div>
 
@@ -334,7 +334,7 @@
     </div>
   </div>
 
-  <!-- Brother Challenge Board Modal -->
+  <!-- Group Challenge Leaderboard Modal -->
   <div id="challenge-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
@@ -345,8 +345,8 @@
             </svg>
           </div>
           <div>
-            <h3 class="text-base font-bold text-slate-900">Brother Challenge Board</h3>
-            <p class="text-xs text-slate-500">Compete by Total Points across any workout style · Sync codes &amp; check-in</p>
+            <h3 class="text-base font-bold text-slate-900">Group Challenge Leaderboard</h3>
+            <p class="text-xs text-slate-500">Invite your group chat · Compete by Total Points across any workout style</p>
           </div>
         </div>
         <button id="btn-close-challenge" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
@@ -360,36 +360,39 @@
         <!-- Leader Status Banner -->
         <div id="challenge-banner" class="rounded-xl border px-4 py-2.5 text-xs font-bold bg-slate-50 border-slate-200 text-slate-700"></div>
 
-        <!-- Side-by-Side Scoreboard -->
-        <div id="challenge-scoreboard" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        <!-- Ranked Group Scoreboard -->
+        <div id="challenge-scoreboard" class="space-y-3"></div>
 
         <!-- My Name + Copy Actions -->
         <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-          <div class="flex flex-wrap items-end gap-2.5">
-            <div class="flex-1 min-w-[150px]">
+          <div class="flex flex-wrap items-end gap-2">
+            <div class="flex-1 min-w-[140px]">
               <label for="challenge-my-name" class="block text-xs font-semibold text-slate-600 mb-1">Your Display Name</label>
               <input id="challenge-my-name" type="text" maxlength="20" placeholder="e.g. Alex" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
             </div>
-            <button id="btn-copy-wordle-modal" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
-              Copy Daily Check-In
+            <button id="btn-copy-wordle-modal" type="button" class="px-3 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+              Copy Check-In
             </button>
-            <button id="btn-copy-sync-code" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+            <button id="btn-copy-sync-code" type="button" class="px-3 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
               Copy Sync Link
             </button>
+            <button id="btn-copy-standings" type="button" class="px-3 py-2 rounded-xl text-xs font-bold text-amber-800 bg-amber-100/80 hover:bg-amber-100 border border-amber-200 transition">
+              Copy Standings
+            </button>
           </div>
-          <p class="text-[11px] text-slate-500">Text your Daily Check-In to your brother—when hosted, it includes a 1-tap auto-sync link so tapping it updates his scoreboard automatically.</p>
+          <p class="text-[11px] text-slate-500">Drop your Daily Check-In in your group chat—anyone who taps your 1-tap sync link automatically adds or updates you on their leaderboard.</p>
         </div>
 
-        <!-- Paste Brother's Sync Code -->
+        <!-- Paste Friend's Sync Code -->
         <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <label for="challenge-paste-input" class="text-xs font-bold text-slate-700">Paste Brother's Check-In Message or Sync Code</label>
-            <button id="btn-clear-rival" type="button" class="hidden text-xs font-semibold text-rose-600 hover:underline">Clear Rival</button>
+            <label for="challenge-paste-input" class="text-xs font-bold text-slate-700">Add or Update a Player (Paste Check-In or Code)</label>
+            <button id="btn-clear-rival" type="button" class="hidden text-xs font-semibold text-rose-600 hover:underline">Clear All Friends</button>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
-            <textarea id="challenge-paste-input" rows="2" placeholder="Paste the full text message or CH30-... code here" class="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"></textarea>
+            <textarea id="challenge-paste-input" rows="2" placeholder="Paste anyone's check-in message or CH30-... code here" class="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"></textarea>
             <button id="btn-import-sync" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition shrink-0">
-              Sync Brother
+              Sync Player
             </button>
           </div>
         </div>
@@ -920,6 +923,29 @@
       // =========================================================================
       // 2. STATE MANAGEMENT & PERSISTENCE
       // =========================================================================
+      function generatePlayerId() {
+        return 'p_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function normalizeChallengeState(rawChallenge) {
+        const base = rawChallenge && typeof rawChallenge === 'object' ? rawChallenge : {};
+        const players = Array.isArray(base.players) ? base.players.filter((p) => p && typeof p === 'object') : [];
+        // Migrate legacy single rival slot into players array seamlessly
+        if (base.rival && typeof base.rival === 'object') {
+          const exists = players.some(
+            (p) => (base.rival.id && p.id === base.rival.id) || String(p.name || '').toLowerCase() === String(base.rival.name || '').toLowerCase()
+          );
+          if (!exists) {
+            players.push(base.rival);
+          }
+        }
+        return {
+          myId: typeof base.myId === 'string' && base.myId ? base.myId : generatePlayerId(),
+          myName: typeof base.myName === 'string' ? base.myName : 'Me',
+          players,
+        };
+      }
+
       const DEFAULT_STATE = {
         selectedDay: 1,
         program: 'hybrid',
@@ -931,8 +957,9 @@
           gender: 'unspecified',
         },
         challenge: {
+          myId: generatePlayerId(),
           myName: 'Me',
-          rival: null,
+          players: [],
         },
         days: {},
       };
@@ -953,7 +980,7 @@
             program: PROGRAMS[parsed.program] ? parsed.program : 'hybrid',
             timerSound: parsed.timerSound !== false,
             profile: Object.assign({}, DEFAULT_STATE.profile, parsed.profile || {}),
-            challenge: Object.assign({}, DEFAULT_STATE.challenge, parsed.challenge || {}),
+            challenge: normalizeChallengeState(parsed.challenge),
             days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {},
           };
         } catch (err) {
@@ -2425,7 +2452,7 @@
             program: PROGRAMS[incoming.program] ? incoming.program : 'hybrid',
             timerSound: incoming.timerSound !== false,
             profile: Object.assign({}, DEFAULT_STATE.profile, incoming.profile || {}),
-            challenge: Object.assign({}, DEFAULT_STATE.challenge, incoming.challenge || {}),
+            challenge: normalizeChallengeState(incoming.challenge),
             days: incoming.days,
           };
           saveState();
@@ -2446,7 +2473,7 @@
       }
 
       // =========================================================================
-      // 9. BROTHER CHALLENGE BOARD & SYNC CODES
+      // 9. GROUP CHALLENGE LEADERBOARD & SYNC CODES
       // =========================================================================
       function computeStatsFromMask(mask) {
         let completed = 0;
@@ -2493,6 +2520,8 @@
 
         const { completed, streak } = computeStatsFromMask(mask);
         return {
+          id: state.challenge.myId,
+          isMe: true,
           name: (state.challenge.myName || 'Me').trim() || 'Me',
           program: state.program,
           points: pointsReport.totalPoints,
@@ -2504,13 +2533,69 @@
           runs,
           miles,
           calories,
+          updatedAt: 'Live',
         };
+      }
+
+      function getRankedLeaderboard() {
+        const me = computeMyChallengeStats();
+        const entries = [me];
+
+        for (const p of state.challenge.players || []) {
+          const base = computeStatsFromMask(p.mask || 0);
+          const pts = typeof p.points === 'number' ? p.points : base.completed * 50;
+          entries.push({
+            id: p.id || null,
+            isMe: false,
+            name: p.name || 'Friend',
+            program: PROGRAMS[p.program] ? p.program : 'hybrid',
+            points: pts,
+            multiplier: p.multiplier || getMultiplierForStreak(base.streak),
+            mask: p.mask || 0,
+            completed: base.completed,
+            streak: base.streak,
+            rides: p.rides || 0,
+            runs: p.runs || 0,
+            miles: Number(p.miles) || 0,
+            calories: p.calories || 0,
+            updatedAt: p.updatedAt || 'Recently',
+          });
+        }
+
+        entries.sort((a, b) => {
+          if (b.points !== a.points) return b.points - a.points;
+          if (b.completed !== a.completed) return b.completed - a.completed;
+          return b.streak - a.streak;
+        });
+
+        return entries;
+      }
+
+      function upsertSyncedPlayer(parsed) {
+        if (!parsed) return { status: 'invalid' };
+        if (parsed.id && parsed.id === state.challenge.myId) {
+          return { status: 'self' };
+        }
+        if (!Array.isArray(state.challenge.players)) {
+          state.challenge.players = [];
+        }
+        const idx = state.challenge.players.findIndex((p) => {
+          if (parsed.id && p.id && p.id === parsed.id) return true;
+          return String(p.name || '').trim().toLowerCase() === parsed.name.trim().toLowerCase();
+        });
+        if (idx >= 0) {
+          state.challenge.players[idx] = Object.assign({}, state.challenge.players[idx], parsed);
+          return { status: 'updated', player: state.challenge.players[idx] };
+        }
+        state.challenge.players.push(parsed);
+        return { status: 'added', player: parsed };
       }
 
       function encodeSyncCode() {
         const stats = computeMyChallengeStats();
         const todayLabel = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
         const payload = {
+          id: stats.id,
           n: stats.name.slice(0, 20),
           p: stats.points,
           tr: stats.program,
@@ -2561,7 +2646,8 @@
           const base = computeStatsFromMask(mask);
           const fallbackPoints = base.completed * 50;
           return {
-            name: String(data.n || 'Brother').trim().slice(0, 20) || 'Brother',
+            id: typeof data.id === 'string' && data.id ? data.id.slice(0, 24) : null,
+            name: String(data.n || 'Friend').trim().slice(0, 20) || 'Friend',
             points: typeof data.p === 'number' && data.p >= 0 ? Math.round(data.p) : fallbackPoints,
             program: PROGRAMS[data.tr] ? data.tr : 'hybrid',
             multiplier: typeof data.mx === 'number' && data.mx >= 1 ? data.mx : getMultiplierForStreak(base.streak),
@@ -2609,6 +2695,24 @@
         return lines.join('\n');
       }
 
+      function buildGroupStandingsText() {
+        const ranked = getRankedLeaderboard();
+        const medals = ['🥇', '🥈', '🥉'];
+        const lines = ['🏆 30-Day Workout Group Standings', ''];
+        ranked.forEach((entry, idx) => {
+          const prefix = medals[idx] || `#${idx + 1}`;
+          const progShort = PROGRAMS[entry.program] ? PROGRAMS[entry.program].shortName : 'Hybrid';
+          lines.push(
+            `${prefix} ${entry.name} (${progShort}) — ${entry.points.toLocaleString()} pts · ${entry.completed}/30d · ${entry.streak}d streak (${entry.multiplier}x)`
+          );
+        });
+        const autoSyncUrl = buildAutoSyncUrl();
+        if (autoSyncUrl) {
+          lines.push('', `Join / Sync: ${autoSyncUrl}`);
+        }
+        return lines.join('\n');
+      }
+
       function handleIncomingSyncFromUrl() {
         try {
           const params = new URLSearchParams(window.location.search);
@@ -2617,21 +2721,26 @@
           const parsed = decodeSyncCode(syncParam);
           if (!parsed) return;
 
-          state.challenge.rival = parsed;
-          saveState();
-          updateHeaderChallengeBadge();
-          renderChallengeModal();
-
-          const challengeModal = document.getElementById('challenge-modal');
-          if (challengeModal) {
-            challengeModal.classList.remove('hidden');
-          }
-          showToast(`Auto-synced ${parsed.name} (${parsed.points} pts)!`);
-
-          // Remove query parameter so refreshing does not re-trigger the sync popup
+          // Clean query parameter so refreshing does not re-trigger the sync popup
           if (window.history && typeof window.history.replaceState === 'function') {
             const cleanUrl = window.location.origin + window.location.pathname + window.location.hash;
             window.history.replaceState({}, document.title, cleanUrl);
+          }
+
+          const res = upsertSyncedPlayer(parsed);
+          if (res.status === 'self') {
+            showToast("That's your own check-in link!");
+            return;
+          }
+          if (res.status === 'added' || res.status === 'updated') {
+            saveState();
+            updateHeaderChallengeBadge();
+            renderChallengeModal();
+            const challengeModal = document.getElementById('challenge-modal');
+            if (challengeModal) {
+              challengeModal.classList.remove('hidden');
+            }
+            showToast(`Synced ${parsed.name} (${parsed.points} pts)!`);
           }
         } catch (err) {
           // Ignore URL parsing errors
@@ -2641,14 +2750,13 @@
       function updateHeaderChallengeBadge() {
         const pill = document.getElementById('header-challenge-pill');
         if (!pill) return;
-        const myStats = computeMyChallengeStats();
-        if (state.challenge && state.challenge.rival) {
-          const rPts = typeof state.challenge.rival.points === 'number'
-            ? state.challenge.rival.points
-            : computeStatsFromMask(state.challenge.rival.mask).completed * 50;
-          pill.textContent = `${myStats.points}–${rPts} pts`;
+        const ranked = getRankedLeaderboard();
+        const myIndex = ranked.findIndex((e) => e.isMe);
+        const myEntry = ranked[myIndex] || computeMyChallengeStats();
+        if (ranked.length > 1) {
+          pill.textContent = `#${myIndex + 1} · ${myEntry.points} pts`;
         } else {
-          pill.textContent = `${myStats.points} pts`;
+          pill.textContent = `${myEntry.points} pts`;
         }
       }
 
@@ -2658,7 +2766,7 @@
           const done = (mask & (1 << (day - 1))) !== 0;
           cells += `<span title="Day ${day}" class="w-full aspect-square rounded-[4px] ${done ? filledClass : 'bg-slate-200/80'}"></span>`;
         }
-        return `<div class="grid grid-cols-10 gap-1 pt-1">${cells}</div>`;
+        return `<div class="grid grid-cols-15 sm:grid-cols-15 gap-1 pt-1" style="grid-template-columns: repeat(15, minmax(0, 1fr));">${cells}</div>`;
       }
 
       function renderChallengeModal() {
@@ -2668,110 +2776,129 @@
         const clearBtn = document.getElementById('btn-clear-rival');
         if (!board || !banner) return;
 
-        const myStats = computeMyChallengeStats();
-        const rival = state.challenge.rival;
+        const ranked = getRankedLeaderboard();
+        const myIndex = ranked.findIndex((e) => e.isMe);
+        const me = ranked[myIndex];
+        const hasFriends = ranked.length > 1;
+
         if (nameInp && document.activeElement !== nameInp) {
           nameInp.value = state.challenge.myName || 'Me';
         }
 
-        const myPct = Math.round((myStats.completed / 30) * 100);
-        const myProgName = PROGRAMS[myStats.program] ? PROGRAMS[myStats.program].shortName : 'Hybrid';
-        const myCardHtml = `
-          <div class="rounded-2xl border border-indigo-200 bg-indigo-50/30 p-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <span class="text-sm font-extrabold text-slate-900 truncate block">${escapeHtml(myStats.name)}</span>
-                <span class="text-[10px] font-semibold text-indigo-700">${escapeHtml(myProgName)}</span>
-              </div>
-              <span class="text-sm font-extrabold px-2.5 py-1 rounded-xl bg-indigo-600 text-white shadow-sm shrink-0">${myStats.points.toLocaleString()} pts</span>
-            </div>
-            <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
-              <div class="h-full bg-indigo-600 rounded-full" style="width:${myPct}%"></div>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5 text-center pt-1">
-              <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
-                <p class="text-[10px] text-slate-400 font-semibold uppercase">Days</p>
-                <p class="text-xs font-bold text-slate-900">${myStats.completed}/30</p>
-              </div>
-              <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
-                <p class="text-[10px] text-slate-400 font-semibold uppercase">Streak</p>
-                <p class="text-xs font-bold text-amber-600">${myStats.streak}d (${myStats.multiplier}x)</p>
-              </div>
-              <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
-                <p class="text-[10px] text-slate-400 font-semibold uppercase">Cardio</p>
-                <p class="text-xs font-bold text-sky-600">${myStats.rides}r · ${myStats.miles.toFixed(1)}m</p>
-              </div>
-            </div>
-            ${renderMiniGrid(myStats.mask, 'bg-indigo-500')}
-          </div>
-        `;
-
-        if (rival) {
-          const rBase = computeStatsFromMask(rival.mask);
-          const rPts = typeof rival.points === 'number' ? rival.points : rBase.completed * 50;
-          const rMult = rival.multiplier || getMultiplierForStreak(rBase.streak);
-          const rProgName = PROGRAMS[rival.program] ? PROGRAMS[rival.program].shortName : 'Hybrid';
-          const diff = myStats.points - rPts;
+        if (hasFriends) {
           if (clearBtn) clearBtn.classList.remove('hidden');
-
-          if (diff > 0) {
+          const leader = ranked[0];
+          const runnerUp = ranked[1];
+          if (myIndex === 0) {
+            const leadBy = me.points - runnerUp.points;
             banner.className = 'rounded-xl border px-4 py-2.5 text-xs font-bold flex items-center justify-between gap-2 bg-emerald-50 border-emerald-200 text-emerald-900';
-            banner.innerHTML = `<span>${escapeHtml(myStats.name)} leads by ${diff.toLocaleString()} pts!</span><span class="text-[11px] font-semibold opacity-75">Synced ${escapeHtml(rival.updatedAt)}</span>`;
-          } else if (diff < 0) {
-            const behind = Math.abs(diff);
-            banner.className = 'rounded-xl border px-4 py-2.5 text-xs font-bold flex items-center justify-between gap-2 bg-amber-50 border-amber-200 text-amber-900';
-            banner.innerHTML = `<span>${escapeHtml(rival.name)} leads by ${behind.toLocaleString()} pts — keep that streak rolling!</span><span class="text-[11px] font-semibold opacity-75">Synced ${escapeHtml(rival.updatedAt)}</span>`;
+            banner.innerHTML = leadBy > 0
+              ? `<span>🥇 You're in 1st place (${me.points.toLocaleString()} pts), leading ${escapeHtml(runnerUp.name)} by ${leadBy.toLocaleString()} pts!</span><span class="text-[11px] font-semibold opacity-75 shrink-0">${ranked.length} players</span>`
+              : `<span>🤝 Tied for 1st place with ${escapeHtml(runnerUp.name)} at ${me.points.toLocaleString()} pts!</span><span class="text-[11px] font-semibold opacity-75 shrink-0">${ranked.length} players</span>`;
           } else {
-            banner.className = 'rounded-xl border px-4 py-2.5 text-xs font-bold flex items-center justify-between gap-2 bg-indigo-50 border-indigo-200 text-indigo-900';
-            banner.innerHTML = `<span>All tied up at ${myStats.points.toLocaleString()} pts!</span><span class="text-[11px] font-semibold opacity-75">Synced ${escapeHtml(rival.updatedAt)}</span>`;
+            const behind = leader.points - me.points;
+            banner.className = 'rounded-xl border px-4 py-2.5 text-xs font-bold flex items-center justify-between gap-2 bg-amber-50 border-amber-200 text-amber-900';
+            banner.innerHTML = `<span>#${myIndex + 1} of ${ranked.length} (${me.points.toLocaleString()} pts) — ${behind.toLocaleString()} pts behind ${escapeHtml(leader.name)}!</span><span class="text-[11px] font-semibold opacity-75 shrink-0">Keep the streak alive</span>`;
           }
-
-          const rivalPct = Math.round((rBase.completed / 30) * 100);
-          board.innerHTML =
-            myCardHtml +
-            `
-            <div class="rounded-2xl border border-amber-200 bg-amber-50/30 p-4 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <span class="text-sm font-extrabold text-slate-900 truncate block">${escapeHtml(rival.name)}</span>
-                  <span class="text-[10px] font-semibold text-amber-700">${escapeHtml(rProgName)}</span>
-                </div>
-                <span class="text-sm font-extrabold px-2.5 py-1 rounded-xl bg-amber-500 text-white shadow-sm shrink-0">${rPts.toLocaleString()} pts</span>
-              </div>
-              <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
-                <div class="h-full bg-amber-500 rounded-full" style="width:${rivalPct}%"></div>
-              </div>
-              <div class="grid grid-cols-3 gap-1.5 text-center pt-1">
-                <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
-                  <p class="text-[10px] text-slate-400 font-semibold uppercase">Days</p>
-                  <p class="text-xs font-bold text-slate-900">${rBase.completed}/30</p>
-                </div>
-                <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
-                  <p class="text-[10px] text-slate-400 font-semibold uppercase">Streak</p>
-                  <p class="text-xs font-bold text-amber-600">${rBase.streak}d (${rMult}x)</p>
-                </div>
-                <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
-                  <p class="text-[10px] text-slate-400 font-semibold uppercase">Cardio</p>
-                  <p class="text-xs font-bold text-sky-600">${rival.rides}r · ${Number(rival.miles).toFixed(1)}m</p>
-                </div>
-              </div>
-              ${renderMiniGrid(rival.mask, 'bg-amber-500')}
-            </div>
-          `;
         } else {
           if (clearBtn) clearBtn.classList.add('hidden');
           banner.className = 'rounded-xl border px-4 py-2.5 text-xs font-semibold bg-slate-50 border-slate-200 text-slate-600';
-          banner.textContent = 'Copy your Daily Check-In and text it to your brother. Paste his reply below to start the head-to-head board!';
-          board.innerHTML =
-            myCardHtml +
-            `
-            <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-5 flex flex-col items-center justify-center text-center gap-2">
-              <div class="w-10 h-10 rounded-full bg-slate-200/70 text-slate-500 flex items-center justify-center text-base font-bold">VS</div>
-              <p class="text-xs font-bold text-slate-700">Waiting for Brother's Sync Code</p>
-              <p class="text-[11px] text-slate-500">He can pick any training track (Hybrid, Bodyweight, Lifting, or Free) and compete on points.</p>
+          banner.textContent = 'Invite your group chat! Copy your Daily Check-In below and share it—everyone who joins appears on this ranked board.';
+        }
+
+        const medals = ['🥇 #1', '🥈 #2', '🥉 #3'];
+        let cardsHtml = ranked
+          .map((entry, idx) => {
+            const pct = Math.round((entry.completed / 30) * 100);
+            const progName = PROGRAMS[entry.program] ? PROGRAMS[entry.program].shortName : 'Hybrid';
+            const rankLabel = medals[idx] || `#${idx + 1}`;
+            const cardBorder = entry.isMe
+              ? 'border-indigo-200 bg-indigo-50/30'
+              : idx === 0
+              ? 'border-amber-200 bg-amber-50/30'
+              : 'border-slate-200 bg-white';
+            const badgeBg = entry.isMe
+              ? 'bg-indigo-600 text-white'
+              : idx === 0
+              ? 'bg-amber-500 text-white'
+              : 'bg-slate-800 text-white';
+            const barColor = entry.isMe ? 'bg-indigo-600' : idx === 0 ? 'bg-amber-500' : 'bg-emerald-500';
+            const gridColor = entry.isMe ? 'bg-indigo-500' : idx === 0 ? 'bg-amber-500' : 'bg-emerald-500';
+
+            return `
+              <div class="rounded-2xl border ${cardBorder} p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="px-2 py-0.5 rounded-lg text-xs font-extrabold ${idx === 0 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'} shrink-0">${rankLabel}</span>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(entry.name)}</span>
+                        ${entry.isMe ? '<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-700">You</span>' : ''}
+                      </div>
+                      <span class="text-[10px] font-semibold text-slate-500">${escapeHtml(progName)}${!entry.isMe ? ` · Synced ${escapeHtml(entry.updatedAt)}` : ''}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="text-sm font-extrabold px-2.5 py-1 rounded-xl ${badgeBg} shadow-sm">${entry.points.toLocaleString()} pts</span>
+                    ${!entry.isMe ? `<button type="button" data-remove-player-idx="${idx}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Remove player">✕</button>` : ''}
+                  </div>
+                </div>
+
+                <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                  <div class="h-full ${barColor} rounded-full" style="width:${pct}%"></div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 text-center pt-0.5">
+                  <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
+                    <p class="text-[10px] text-slate-400 font-semibold uppercase">Days</p>
+                    <p class="text-xs font-bold text-slate-900">${entry.completed}/30</p>
+                  </div>
+                  <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
+                    <p class="text-[10px] text-slate-400 font-semibold uppercase">Streak</p>
+                    <p class="text-xs font-bold text-amber-600">${entry.streak}d (${entry.multiplier}x)</p>
+                  </div>
+                  <div class="bg-white rounded-lg p-1.5 border border-slate-200/70">
+                    <p class="text-[10px] text-slate-400 font-semibold uppercase">Cardio</p>
+                    <p class="text-xs font-bold text-sky-600">${entry.rides}r · ${entry.miles.toFixed(1)}m</p>
+                  </div>
+                </div>
+
+                ${renderMiniGrid(entry.mask, gridColor)}
+              </div>
+            `;
+          })
+          .join('');
+
+        if (!hasFriends) {
+          cardsHtml += `
+            <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-4 flex items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <p class="text-xs font-bold text-slate-800">Add Friends from Your Group Chat</p>
+                <p class="text-[11px] text-slate-500">Everyone can pick their own workout style (Hybrid, Bodyweight, Lifting, or Free) and compete on points.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-600 text-xs font-extrabold shrink-0">+ Invite</span>
             </div>
           `;
         }
+
+        board.innerHTML = cardsHtml;
+
+        // Attach individual player remove buttons
+        board.querySelectorAll('[data-remove-player-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const rankedIdx = parseInt(btn.getAttribute('data-remove-player-idx'), 10);
+            const target = ranked[rankedIdx];
+            if (!target || target.isMe) return;
+            state.challenge.players = (state.challenge.players || []).filter((p) => {
+              if (target.id && p.id) return p.id !== target.id;
+              return String(p.name || '').trim().toLowerCase() !== target.name.trim().toLowerCase();
+            });
+            saveState();
+            renderChallengeModal();
+            updateHeaderChallengeBadge();
+            showToast(`Removed ${target.name} from leaderboard.`);
+          });
+        });
       }
 
       // =========================================================================
@@ -2901,12 +3028,12 @@
           showToast('Profile saved — calorie estimates updated!');
         });
 
-        // Header Share Check-In
+        // Header Share Check-In button
         document.getElementById('btn-share-checkin').addEventListener('click', () => {
-          copyToClipboard(buildWordleCheckIn(), 'Daily check-in & sync code copied!');
+          copyToClipboard(buildWordleCheckIn(), 'Daily check-in & sync link copied!');
         });
 
-        // Brother Challenge Modal
+        // Group Challenge Leaderboard Modal
         const challengeModal = document.getElementById('challenge-modal');
         document.getElementById('btn-open-challenge').addEventListener('click', () => {
           renderChallengeModal();
@@ -2930,6 +3057,9 @@
           const url = buildAutoSyncUrl();
           copyToClipboard(url || encodeSyncCode(), url ? '1-tap sync link copied!' : 'Sync code copied!');
         });
+        document.getElementById('btn-copy-standings').addEventListener('click', () => {
+          copyToClipboard(buildGroupStandingsText(), 'Group standings copied to clipboard!');
+        });
         document.getElementById('btn-import-sync').addEventListener('click', () => {
           const inp = document.getElementById('challenge-paste-input');
           const parsed = decodeSyncCode(inp.value);
@@ -2937,19 +3067,23 @@
             showToast('No valid CH30-... sync code found.');
             return;
           }
-          state.challenge.rival = parsed;
+          const res = upsertSyncedPlayer(parsed);
+          if (res.status === 'self') {
+            showToast("That's your own check-in code!");
+            return;
+          }
           saveState();
           inp.value = '';
           renderChallengeModal();
           updateHeaderChallengeBadge();
-          showToast(`Synced ${parsed.name} (${parsed.points} pts)!`);
+          showToast(`${res.status === 'added' ? 'Added' : 'Updated'} ${parsed.name} (${parsed.points} pts)!`);
         });
         document.getElementById('btn-clear-rival').addEventListener('click', () => {
-          state.challenge.rival = null;
+          state.challenge.players = [];
           saveState();
           renderChallengeModal();
           updateHeaderChallengeBadge();
-          showToast('Rival cleared.');
+          showToast('All synced friends cleared.');
         });
 
         // History Modal
