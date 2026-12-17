@@ -339,10 +339,10 @@
               Copy Daily Check-In
             </button>
             <button id="btn-copy-sync-code" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
-              Copy Sync Code
+              Copy Sync Link
             </button>
           </div>
-          <p class="text-[11px] text-slate-500">Text your Daily Check-In to your brother—it includes your Wordle-style grid, score, streak multiplier, and sync code.</p>
+          <p class="text-[11px] text-slate-500">Text your Daily Check-In to your brother—when hosted, it includes a 1-tap auto-sync link so tapping it updates his scoreboard automatically.</p>
         </div>
 
         <!-- Paste Brother's Sync Code -->
@@ -2316,9 +2316,30 @@
         return `CH30-${b64}`;
       }
 
+      function buildAutoSyncUrl() {
+        const code = encodeSyncCode();
+        try {
+          if (window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+            const baseUrl = window.location.origin + window.location.pathname;
+            return `${baseUrl}?sync=${encodeURIComponent(code)}`;
+          }
+        } catch (err) {
+          // Ignore location access errors
+        }
+        return null;
+      }
+
       function decodeSyncCode(rawInput) {
         if (!rawInput || typeof rawInput !== 'string') return null;
-        const match = rawInput.match(/CH30-([A-Za-z0-9+/=]+)/);
+        let cleaned = rawInput;
+        try {
+          if (cleaned.includes('%')) {
+            cleaned = decodeURIComponent(cleaned);
+          }
+        } catch (err) {
+          // Fallback to raw input if malformed URI sequence
+        }
+        const match = cleaned.match(/CH30-([A-Za-z0-9+/=]+)/);
         if (!match) return null;
         try {
           const json = decodeURIComponent(escape(atob(match[1])));
@@ -2363,6 +2384,7 @@
           gridRows.push(row);
         }
 
+        const autoSyncUrl = buildAutoSyncUrl();
         const lines = [
           `30-Day Challenge — ${stats.name} (${progName})`,
           `Score: ${stats.points.toLocaleString()} pts (${stats.multiplier}x streak) · Day ${stats.completed}/30 (${pct}%)`,
@@ -2371,9 +2393,38 @@
           ...gridRows,
           '',
           `Streak: ${stats.streak}d · Rides: ${stats.rides} · Runs: ${stats.runs} (${stats.miles.toFixed(1)} mi)`,
-          `Sync: ${encodeSyncCode()}`,
+          autoSyncUrl ? `1-Tap Sync: ${autoSyncUrl}` : `Sync: ${encodeSyncCode()}`,
         ];
         return lines.join('\n');
+      }
+
+      function handleIncomingSyncFromUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const syncParam = params.get('sync');
+          if (!syncParam) return;
+          const parsed = decodeSyncCode(syncParam);
+          if (!parsed) return;
+
+          state.challenge.rival = parsed;
+          saveState();
+          updateHeaderChallengeBadge();
+          renderChallengeModal();
+
+          const challengeModal = document.getElementById('challenge-modal');
+          if (challengeModal) {
+            challengeModal.classList.remove('hidden');
+          }
+          showToast(`Auto-synced ${parsed.name} (${parsed.points} pts)!`);
+
+          // Remove query parameter so refreshing does not re-trigger the sync popup
+          if (window.history && typeof window.history.replaceState === 'function') {
+            const cleanUrl = window.location.origin + window.location.pathname + window.location.hash;
+            window.history.replaceState({}, document.title, cleanUrl);
+          }
+        } catch (err) {
+          // Ignore URL parsing errors
+        }
       }
 
       function updateHeaderChallengeBadge() {
@@ -2644,10 +2695,11 @@
           renderChallengeModal();
         });
         document.getElementById('btn-copy-wordle-modal').addEventListener('click', () => {
-          copyToClipboard(buildWordleCheckIn(), 'Daily check-in & sync code copied!');
+          copyToClipboard(buildWordleCheckIn(), 'Daily check-in & sync link copied!');
         });
         document.getElementById('btn-copy-sync-code').addEventListener('click', () => {
-          copyToClipboard(encodeSyncCode(), 'Sync code copied!');
+          const url = buildAutoSyncUrl();
+          copyToClipboard(url || encodeSyncCode(), url ? '1-tap sync link copied!' : 'Sync code copied!');
         });
         document.getElementById('btn-import-sync').addEventListener('click', () => {
           const inp = document.getElementById('challenge-paste-input');
@@ -2712,6 +2764,7 @@
         updateDashboard();
         renderCalendar();
         renderDetailPanel();
+        handleIncomingSyncFromUrl();
       }
 
       if (document.readyState === 'loading') {
