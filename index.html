@@ -970,6 +970,21 @@
         return SCHEDULES_CACHE[state.program] || SCHEDULES_CACHE.hybrid;
       }
 
+      function getEffectiveDayItem(dayNum) {
+        const baseItem = getSchedule()[dayNum - 1];
+        const d = state.days[dayNum];
+        if (d && d.sessionOverride && SESSIONS[d.sessionOverride]) {
+          return Object.assign({}, baseItem, {
+            sessionKey: d.sessionOverride,
+            badgeOverride: '',
+            badgeClassOverride: '',
+            hasScheduledRide: false,
+            hasScheduledRun: false,
+          });
+        }
+        return baseItem;
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -997,11 +1012,12 @@
       }
 
       function getDayData(dayNum) {
-        const item = getSchedule()[dayNum - 1];
+        const item = getEffectiveDayItem(dayNum);
         const session = SESSIONS[item.sessionKey];
         if (!state.days[dayNum]) {
           state.days[dayNum] = {
             completed: false,
+            sessionOverride: '',
             duration: session.defaultDuration,
             notes: '',
             exercises: {},
@@ -1025,6 +1041,7 @@
         }
 
         const d = state.days[dayNum];
+        if (typeof d.sessionOverride !== 'string' || !SESSIONS[d.sessionOverride]) d.sessionOverride = '';
         if (typeof d.duration !== 'number' || d.duration <= 0) d.duration = session.defaultDuration;
         if (!d.exercises || typeof d.exercises !== 'object') d.exercises = {};
         if (!Array.isArray(d.customExercises)) d.customExercises = [];
@@ -1062,19 +1079,19 @@
       }
 
       function checkAutoComplete(dayNum) {
-        const item = getSchedule()[dayNum - 1];
+        const item = getEffectiveDayItem(dayNum);
         const session = SESSIONS[item.sessionKey];
         const d = getDayData(dayNum);
 
         let shouldComplete = false;
         if (session.isFree) {
           const anyCustomDone = (d.customExercises || []).some((c) => c.done);
-          const anyCardioDone = (d.cycling && d.cycling.done) || (d.run && d.run.done);
+          const anyCardioDone = (d.cycling && d.cycling.enabled && d.cycling.done) || (d.run && d.run.enabled && d.run.done);
           shouldComplete = anyCustomDone || anyCardioDone;
         } else {
           const allExDone = session.exercises.length > 0 && session.exercises.every((ex) => d.exercises[ex.id] && d.exercises[ex.id].done);
-          const rideOk = !item.hasScheduledRide || (d.cycling && d.cycling.done);
-          const runOk = !item.hasScheduledRun || (d.run && d.run.done);
+          const rideOk = !(d.cycling && d.cycling.enabled) || d.cycling.done;
+          const runOk = !(d.run && d.run.enabled) || d.run.done;
           shouldComplete = allExDone && rideOk && runOk;
         }
 
@@ -1209,12 +1226,12 @@
       }
 
       function calculateAllPoints() {
-        const schedule = getSchedule();
         const byDay = {};
         let totalPoints = 0;
         let runningStreak = 0;
 
-        for (const item of schedule) {
+        for (let day = 1; day <= 30; day++) {
+          const item = getEffectiveDayItem(day);
           const session = SESSIONS[item.sessionKey];
           const d = state.days[item.day];
           const isCompleted = Boolean(d && d.completed);
@@ -1499,7 +1516,6 @@
       }
 
       function updateDashboard() {
-        const schedule = getSchedule();
         const pointsReport = calculateAllPoints();
         let completedCount = 0;
         let ridesCount = 0;
@@ -1510,7 +1526,8 @@
         let firstIncompleteDay = 30;
         let foundIncomplete = false;
 
-        for (const item of schedule) {
+        for (let day = 1; day <= 30; day++) {
+          const item = getEffectiveDayItem(day);
           const d = state.days[item.day];
           if (d && d.cycling && d.cycling.enabled && d.cycling.done) ridesCount++;
           if (d && d.run && d.run.enabled && d.run.done) {
@@ -1550,7 +1567,7 @@
         document.getElementById('progress-bar').style.width = `${pct}%`;
         document.getElementById('stat-pct').textContent = `${pct}% complete`;
 
-        const nextItem = schedule[firstIncompleteDay - 1];
+        const nextItem = getEffectiveDayItem(firstIncompleteDay);
         const nextLabel = nextItem.badgeOverride || SESSIONS[nextItem.sessionKey].shortLabel;
         document.getElementById('stat-next-up').textContent =
           completedCount === 30
@@ -1564,7 +1581,7 @@
       }
 
       function updateCalendarSummaryBar() {
-        const item = getSchedule()[state.selectedDay - 1];
+        const item = getEffectiveDayItem(state.selectedDay);
         const label = item.badgeOverride || SESSIONS[item.sessionKey].shortLabel;
         const calPanel = document.getElementById('calendar-panel');
         const isOpen = calPanel && !calPanel.classList.contains('hidden');
@@ -1609,8 +1626,8 @@
               </div>
               <div class="grid grid-cols-7 gap-1.5">
           `;
-
-          for (const item of weekDays) {
+          for (const baseItem of weekDays) {
+            const item = getEffectiveDayItem(baseItem.day);
             const d = state.days[item.day];
             const isCompleted = d && d.completed;
             const isSelected = state.selectedDay === item.day;
@@ -1663,7 +1680,8 @@
         const panel = document.getElementById('detail-panel');
         if (!panel) return;
 
-        const item = getSchedule()[state.selectedDay - 1];
+        const baseItem = getSchedule()[state.selectedDay - 1];
+        const item = getEffectiveDayItem(state.selectedDay);
         const session = SESSIONS[item.sessionKey];
         const d = getDayData(item.day);
         const focus = WEEK_FOCUS[item.week];
@@ -1671,6 +1689,7 @@
         const badgeClass = item.badgeClassOverride || session.badgeClass;
         const dayKcal = estimateDayTotalCalories(item, d);
         const dayPtsInfo = calculateAllPoints().byDay[item.day];
+        const scheduledLabel = baseItem.badgeOverride || SESSIONS[baseItem.sessionKey].shortLabel;
 
         const doneExCount = session.exercises.filter((ex) => d.exercises[ex.id] && d.exercises[ex.id].done).length;
         const totalExCount = session.exercises.length;
@@ -1682,6 +1701,20 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Day ${item.day} of 30</span>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeClass}">${escapeHtml(badgeLabel)}</span>
+                <select id="day-session-swap" aria-label="Swap today's workout focus" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition">
+                  <option value="" ${!d.sessionOverride ? 'selected' : ''}>${d.sessionOverride ? `Reset (${escapeHtml(scheduledLabel)})` : 'Swap Focus ▾'}</option>
+                  <optgroup label="Swap Today's Workout">
+                    <option value="Full Body A" ${d.sessionOverride === 'Full Body A' ? 'selected' : ''}>Full Body A (Dumbbells)</option>
+                    <option value="Full Body B" ${d.sessionOverride === 'Full Body B' ? 'selected' : ''}>Full Body B (Dumbbells)</option>
+                    <option value="Core & Conditioning" ${d.sessionOverride === 'Core & Conditioning' ? 'selected' : ''}>Core &amp; Conditioning</option>
+                    <option value="Stretching & Yoga" ${d.sessionOverride === 'Stretching & Yoga' ? 'selected' : ''}>Stretching &amp; Yoga Flow</option>
+                    <option value="BW Upper & Push" ${d.sessionOverride === 'BW Upper & Push' ? 'selected' : ''}>BW Upper &amp; Push</option>
+                    <option value="BW Lower & Glutes" ${d.sessionOverride === 'BW Lower & Glutes' ? 'selected' : ''}>BW Lower &amp; Glutes</option>
+                    <option value="Upper Body A" ${d.sessionOverride === 'Upper Body A' ? 'selected' : ''}>Upper Body A (Lifting)</option>
+                    <option value="Lower Body A" ${d.sessionOverride === 'Lower Body A' ? 'selected' : ''}>Lower Body A (Lifting)</option>
+                    <option value="Free Exercise" ${d.sessionOverride === 'Free Exercise' ? 'selected' : ''}>Free Exercise (Open Log)</option>
+                  </optgroup>
+                </select>
                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/80" title="Base: ${dayPtsInfo.basePts} + Bonus: ${dayPtsInfo.cappedBonus} × ${dayPtsInfo.multiplier}x">★ ${dayPtsInfo.dayPoints} pts${dayPtsInfo.multiplier > 1 ? ` (${dayPtsInfo.multiplier}x)` : ''}</span>
                 ${d.completed ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ Completed</span>' : ''}
               </div>
@@ -1813,6 +1846,15 @@
               </div>
             ` : ''}
 
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-slate-400 mr-0.5">Quick add:</span>
+              <button type="button" data-quick-custom="Goblet Squat|3×12 @ 25 lb" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition">+ Goblet Squat</button>
+              <button type="button" data-quick-custom="Bent-Over DB Row|3×12 @ 20 lb" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition">+ DB Row</button>
+              <button type="button" data-quick-custom="DB Overhead Press|3×10 @ 15 lb" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition">+ DB Press</button>
+              <button type="button" data-quick-custom="Dumbbell RDL|3×12 @ 25 lb" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition">+ DB RDL</button>
+              <button type="button" data-quick-custom="Push-Ups|3×12" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition">+ Push-Ups</button>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
               <input id="custom-ex-name" type="text" placeholder="e.g. Kettlebell Swings, Basketball, Swim..." class="sm:col-span-5 px-3 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500" />
               <select id="custom-ex-category" class="sm:col-span-3 px-2.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
@@ -1845,7 +1887,7 @@
                     <input id="ride-done-cb" type="checkbox" ${ride.done ? 'checked' : ''} class="w-4 h-4 rounded text-sky-600 border-slate-300 focus:ring-sky-500" />
                     Ride Done
                   </label>
-                  ${!item.hasScheduledRide ? '<button id="btn-disable-ride" type="button" class="text-xs font-semibold text-slate-400 hover:text-rose-600">Remove</button>' : ''}
+                  <button id="btn-disable-ride" type="button" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition">${item.hasScheduledRide ? 'Skip Ride' : 'Remove'}</button>
                 </div>
               `}
             </div>
@@ -1901,7 +1943,7 @@
                     <input id="run-done-cb" type="checkbox" ${run.done ? 'checked' : ''} class="w-4 h-4 rounded text-orange-600 border-slate-300 focus:ring-orange-500" />
                     Run Done
                   </label>
-                  ${!item.hasScheduledRun ? '<button id="btn-disable-run" type="button" class="text-xs font-semibold text-slate-400 hover:text-rose-600">Remove</button>' : ''}
+                  <button id="btn-disable-run" type="button" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition">${item.hasScheduledRun ? 'Skip Run' : 'Remove'}</button>
                 </div>
               `}
             </div>
@@ -1962,6 +2004,28 @@
       }
 
       function attachDetailListeners(item, d) {
+        const swapSel = document.getElementById('day-session-swap');
+        if (swapSel) {
+          swapSel.addEventListener('change', (e) => {
+            const val = e.target.value;
+            d.sessionOverride = val && SESSIONS[val] ? val : '';
+            const nextItem = getEffectiveDayItem(item.day);
+            const nextSess = SESSIONS[nextItem.sessionKey];
+            d.duration = nextSess.defaultDuration;
+            if (!nextItem.hasScheduledRide && !d.cycling.done) {
+              d.cycling.enabled = false;
+            }
+            if (!nextItem.hasScheduledRun && !d.run.done) {
+              d.run.enabled = false;
+            }
+            saveState();
+            updateDashboard();
+            renderCalendar();
+            renderDetailPanel();
+            showToast(d.sessionOverride ? `Swapped Day ${item.day} to ${nextSess.shortLabel}` : `Reset Day ${item.day} to scheduled workout`);
+          });
+        }
+
         const toggleCompleteBtn = document.getElementById('btn-toggle-complete');
         if (toggleCompleteBtn) {
           toggleCompleteBtn.addEventListener('click', () => {
@@ -2075,6 +2139,28 @@
           showToast(`Added "${name}"!`);
         };
         if (addCustomBtn) addCustomBtn.addEventListener('click', handleAddCustom);
+        document.querySelectorAll('[data-quick-custom]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const raw = btn.getAttribute('data-quick-custom') || '';
+            const parts = raw.split('|');
+            const name = parts[0] || 'Custom Exercise';
+            const detail = parts[1] || '3 sets';
+            d.customExercises.push({
+              id: 'cx_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+              name,
+              category: 'strength',
+              detail,
+              minutes: 0,
+              done: true,
+            });
+            saveState();
+            updateDashboard();
+            if (!checkAutoComplete(item.day)) {
+              renderDetailPanel();
+            }
+            showToast(`Added "${name}" (+10 pts)!`);
+          });
+        });
         const customNameInp = document.getElementById('custom-ex-name');
         if (customNameInp) {
           customNameInp.addEventListener('keydown', (e) => {
@@ -2124,7 +2210,10 @@
             d.cycling.done = false;
             saveState();
             updateDashboard();
-            renderDetailPanel();
+            if (!checkAutoComplete(item.day)) {
+              renderDetailPanel();
+              showToast('Ride skipped for today — focus on your strength & core!');
+            }
           });
         }
         const rideDoneCb = document.getElementById('ride-done-cb');
@@ -2188,7 +2277,10 @@
             d.run.done = false;
             saveState();
             updateDashboard();
-            renderDetailPanel();
+            if (!checkAutoComplete(item.day)) {
+              renderDetailPanel();
+              showToast('Run skipped for today — focus on your strength & core!');
+            }
           });
         }
         const runDoneCb = document.getElementById('run-done-cb');
@@ -2266,9 +2358,12 @@
         const list = document.getElementById('history-list');
         if (!list) return;
 
-        const schedule = getSchedule();
         const ptsMap = calculateAllPoints().byDay;
-        const loggedItems = schedule.filter((item) => {
+        const effectiveDays = [];
+        for (let day = 1; day <= 30; day++) {
+          effectiveDays.push(getEffectiveDayItem(day));
+        }
+        const loggedItems = effectiveDays.filter((item) => {
           const d = state.days[item.day];
           if (!d) return false;
           const anyEx = Object.values(d.exercises || {}).some((ex) => ex.done || ex.notes);
@@ -2331,7 +2426,6 @@
 
       function buildTextSummary() {
         const stats = computeMyChallengeStats();
-        const schedule = getSchedule();
         const ptsMap = calculateAllPoints().byDay;
         const lines = [
           `30-Day Challenge Summary — ${PROGRAMS[state.program].name}`,
@@ -2340,7 +2434,8 @@
           '',
         ];
 
-        for (const item of schedule) {
+        for (let day = 1; day <= 30; day++) {
+          const item = getEffectiveDayItem(day);
           const d = state.days[item.day];
           if (!d) continue;
           const anyEx = Object.values(d.exercises || {}).some((ex) => ex.done);
@@ -2372,10 +2467,10 @@
       }
 
       function downloadCsv() {
-        const schedule = getSchedule();
         const ptsMap = calculateAllPoints().byDay;
         const rows = [['Day', 'Week', 'Program', 'Session', 'Completed', 'Points', 'DurationMin', 'CustomActivities', 'RideDone', 'RideMin', 'RunDone', 'RunMiles', 'EstCalories', 'Notes']];
-        for (const item of schedule) {
+        for (let day = 1; day <= 30; day++) {
+          const item = getEffectiveDayItem(day);
           const d = getDayData(item.day);
           const label = item.badgeOverride || SESSIONS[item.sessionKey].shortLabel;
           const kcal = estimateDayTotalCalories(item, d) || '';
@@ -2495,7 +2590,6 @@
       }
 
       function computeMyChallengeStats() {
-        const schedule = getSchedule();
         const pointsReport = calculateAllPoints();
         let mask = 0;
         let rides = 0;
@@ -2503,7 +2597,8 @@
         let miles = 0;
         let calories = 0;
 
-        for (const item of schedule) {
+        for (let day = 1; day <= 30; day++) {
+          const item = getEffectiveDayItem(day);
           const d = state.days[item.day];
           if (!d) continue;
           if (d.cycling && d.cycling.enabled && d.cycling.done) rides++;
@@ -2666,7 +2761,7 @@
       function buildWordleCheckIn() {
         const stats = computeMyChallengeStats();
         const pct = Math.round((stats.completed / 30) * 100);
-        const item = getSchedule()[state.selectedDay - 1];
+        const item = getEffectiveDayItem(state.selectedDay);
         const dayData = state.days[item.day];
         const label = item.badgeOverride || SESSIONS[item.sessionKey].shortLabel;
         const statusText = dayData && dayData.completed ? 'Completed' : 'In Progress';
